@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معهد القاهرة العالي - البوابة الأكاديمية</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+if(window.tailwind)tailwind.config={theme:{extend:{colors:{
+chi:{50:'#fdf2f4',100:'#fbe8ec',200:'#f5c9d2',500:'#a3243f',600:'#8c1f36',700:'#7a1c33',800:'#631628',900:'#521221'},
+gold:{400:'#f5a623',500:'#e58a1f',600:'#c87114'}},
+fontFamily:{sans:['Cairo','Inter','system-ui','sans-serif']}}}}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Cairo','Inter',sans-serif;background:#f8fafc}
+.custom-scrollbar::-webkit-scrollbar{width:6px;height:6px}
+.custom-scrollbar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:9999px}
+.inp{width:100%;padding:.65rem .9rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:.375rem;font-size:.75rem;font-weight:700}
+.inp:focus{outline:none;box-shadow:0 0 0 2px #7a1c33}
+.btn{padding:.6rem 1.2rem;background:#7a1c33;color:#fff;border-radius:.375rem;font-weight:700;font-size:.75rem}
+.btn:hover{background:#631628}
+.card{background:#fff;border-radius:.5rem;padding:1.25rem;border:1px solid #e2e8f0}
+.hero{background:#7a1c33;color:#fff;border-radius:.5rem;padding:1.25rem 1.5rem}
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.8);backdrop-filter:blur(6px);padding:1rem}
+.modal.hidden{display:none}
+#print-area{display:none}
+@media print{body>*:not(#print-area){display:none!important}#print-area{display:block!important;padding:20px;direction:rtl;font-size:13px}#print-area table{width:100%;border-collapse:collapse;margin:10px 0}#print-area td,#print-area th{border:1px solid #444;padding:4px 8px;text-align:right}}
+</style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+<div id="login-modal" class="modal">
+ <div class="bg-white rounded-lg shadow-2xl max-w-md w-full p-8">
+  <div class="text-center mb-6">
+   <div class="w-20 h-20 bg-gradient-to-br from-chi-700 to-chi-900 rounded-lg mx-auto flex flex-col items-center justify-center mb-3 border-2 border-gold-500 text-white">
+    <span class="text-xl font-black text-gold-400">CHI</span><span class="text-[9px] font-bold">علوم الحاسب</span>
+   </div>
+   <h2 class="text-lg font-black">معهد القاهرة العالي للهندسة وعلوم الحاسب والإدارة</h2>
+  </div>
+  <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+   <div><label class="block text-xs font-bold mb-1">اسم المستخدم:</label>
+    <input type="text" id="login-username" required class="inp"></div>
+   <div><label class="block text-xs font-bold mb-1">كلمة المرور:</label>
+    <input type="password" id="login-password" required class="inp"></div>
+   <div id="login-error" class="hidden p-3 bg-rose-50 text-rose-700 text-xs font-bold rounded-md border border-rose-200 text-center">بيانات تسجيل الدخول غير صحيحة!</div>
+   <button type="submit" class="btn w-full !py-3.5 !text-sm">تسجيل الدخول للنظام</button>
+   </form>
+ </div>
+</div>
+
+<header class="bg-white border-b sticky top-0 z-40 shadow-sm">
+ <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+   <div class="w-12 h-12 bg-chi-700 rounded-lg flex items-center justify-center text-gold-400 font-black text-xs border border-gold-500">CHI</div>
+   <h1 class="font-black text-sm sm:text-base">معهد القاهرة العالي للهندسة وعلوم الحاسب</h1>
+  </div>
+  <div class="flex items-center gap-3">
+   <div id="user-info-badge" class="hidden bg-slate-50 px-4 py-2 rounded-lg border">
+    <div class="text-xs font-black" id="nav-username"></div>
+    <div class="text-[10px] font-bold text-chi-700" id="nav-role-badge"></div>
+   </div>
+   <button id="self-pw-btn" onclick="openSelfPw()" class="hidden px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-bold text-xs">تغيير كلمة المرور</button>
+   <button onclick="confirmLogout()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-md font-bold text-xs border border-rose-200"><span class="hidden sm:inline">تسجيل الخروج</span></button>
+  </div>
+ </div>
+</header>
+<nav id="main-tabs" class="hidden bg-white border-b sticky top-20 z-30">
+ <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto custom-scrollbar">
+  <button id="tab-main" onclick="setView('main')" class="px-5 py-3 text-xs font-black border-b-4 whitespace-nowrap">الرئيسية</button>
+  <button id="tab-mat" onclick="setView('mat')" class="px-5 py-3 text-xs font-black border-b-4 whitespace-nowrap">الكتب والشيتات</button>
+  <button id="tab-att" onclick="setView('att')" class="px-5 py-3 text-xs font-black border-b-4 whitespace-nowrap">الحضور والغياب</button>
+ </div>
+</nav>
+
+<main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
+
+<div id="it-portal-view" class="hidden space-y-6">
+ <div class="hero"><h2 class="text-2xl font-black">إدارة النظام والحسابات</h2></div>
+ <div id="ann-it" class="card"></div>
+ <div class="card space-y-4">
+  <h3 class="text-lg font-black">إضافة طالب جديد</h3>
+  <form onsubmit="itAddStudent(event)" class="space-y-4">
+   <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+    <input id="it-new-id" required inputmode="numeric" maxlength="30" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="الرقم الجامعي" class="inp">
+    <input id="it-new-name" required oninput="this.value=this.value.replace(/[^\p{L}\p{M}\s.]/gu,'')" placeholder="اسم الطالب" class="inp">
+    <input id="it-new-pass" required placeholder="كلمة المرور" class="inp">
+    <select id="it-new-level" onchange="onITLevelChange()" class="inp">
+     <option value="المستوى الأول">السنة الأولى (المستوى الأول)</option>
+     <option value="المستوى الثاني">السنة الثانية (المستوى الثاني)</option>
+     <option value="المستوى الثالث">السنة الثالثة (المستوى الثالث)</option>
+    </select>
+    <button class="btn">إضافة الطالب</button>
+   </div>
+   <div id="it-prev-grades-box" class="hidden p-4 bg-amber-50/50 border border-amber-200 rounded-lg space-y-3">
+    <div class="flex items-center justify-between">
+     <h4 class="font-black text-xs text-amber-900">تحديد درجات المواد السابقة (المجتازة تلقائياً):</h4>
+     <span class="text-[11px] text-amber-700 font-bold">يمكنك تحديد تقدير كل مادة من السنين السابقة مباشرةً</span>
+    </div>
+    <div id="it-prev-courses-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-60 overflow-y-auto custom-scrollbar p-1"></div>
+   </div>
+  </form>
+ </div>
+ <div class="card space-y-3">
+  <h3 class="text-lg font-black">حسابات الطلاب والتعديل عليها</h3>
+  <input id="it-search" oninput="renderITPortal()" placeholder="بحث بالاسم أو الرقم الجامعي" class="inp sm:w-1/2">
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">الرقم الجامعي</th><th class="p-3">الاسم</th><th class="p-3">المستوى</th><th class="p-3 text-center">إجراءات</th></tr></thead>
+   <tbody id="it-students-tbody" class="divide-y"></tbody></table></div>
+ </div>
+</div>
+
+<div id="admin-portal-view" class="hidden space-y-6">
+ <div class="hero"><h2 class="text-2xl font-black">إدارة النظام وتوزيع المواد والسكاشن</h2></div>
+ <div class="grid grid-cols-1 sm:grid-cols-5 gap-4">
+  <div class="card text-center"><div class="text-xs font-bold text-slate-500">حسابات الـ IT</div><div id="ad-stat-its" class="text-3xl font-black text-chi-700">0</div></div>
+  <div class="card text-center"><div class="text-xs font-bold text-slate-500">عدد الدكاترة</div><div id="ad-stat-doctors" class="text-3xl font-black text-chi-700">0</div></div>
+  <div class="card text-center"><div class="text-xs font-bold text-slate-500">عدد المعيدين</div><div id="ad-stat-tas" class="text-3xl font-black text-chi-700">0</div></div>
+  <div class="card text-center"><div class="text-xs font-bold text-slate-500">مواد معيّن لها دكتور</div><div id="ad-stat-assigned" class="text-3xl font-black text-chi-700">0</div></div>
+  <div class="card text-center"><div class="text-xs font-bold text-slate-500">مواد بدون دكتور</div><div id="ad-stat-unassigned" class="text-3xl font-black text-rose-600">0</div></div>
+ </div>
+ <div class="card space-y-3">
+  <div class="flex items-center justify-between"><h3 class="text-lg font-black">التسجيل</h3>
+   <div class="text-xs font-bold">حالة باب التسجيل: <span id="ad-reg-state"></span> <button id="ad-reg-btn" onclick="adminToggleReg()" class="btn mr-2"></button></div></div>
+ </div>
+ <div class="card space-y-3">
+  <h3 class="text-lg font-black">الإعلانات</h3>
+  <form onsubmit="adminPostAnn(event)" class="space-y-2">
+   <input id="ad-ann-title" required placeholder="عنوان الإعلان" class="inp">
+   <textarea id="ad-ann-body" required rows="2" placeholder="نص الإعلان" class="inp"></textarea>
+   <div class="grid grid-cols-2 gap-3 sm:w-2/3">
+    <input id="ad-ann-dur" type="number" min="1" step="1" placeholder="مدة الظهور (اختياري — اتركها فارغة لعدم الانتهاء)" class="inp">
+    <select id="ad-ann-unit" onchange="onAnnUnitChange()" class="inp"><option value="minutes">دقيقة</option><option value="hours">ساعة</option><option value="days" selected>يوم</option><option value="weeks">أسبوع</option><option value="date">تاريخ ووقت محدد</option></select>
+   </div>
+   <div>
+    <div class="text-xs font-bold mb-1">يظهر لـ:</div>
+    <div class="flex flex-wrap gap-4 text-xs font-bold">
+     <label class="flex items-center gap-1.5"><input type="checkbox" id="ad-aud-student" checked> الطلاب</label>
+     <label class="flex items-center gap-1.5"><input type="checkbox" id="ad-aud-doctor" checked> الدكاترة</label>
+     <label class="flex items-center gap-1.5"><input type="checkbox" id="ad-aud-ta" checked> المعيدين</label>
+     <label class="flex items-center gap-1.5"><input type="checkbox" id="ad-aud-it" checked> الـ IT</label>
+    </div>
+   </div>
+   <button class="btn">نشر</button>
+  </form>
+  <div id="ad-ann-list"></div>
+ </div>
+
+ <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="card space-y-3">
+   <h3 class="text-lg font-black">إضافة مسؤول IT</h3>
+   <form onsubmit="adminAddIT(event)" class="space-y-3">
+    <input id="ad-new-it-id" required placeholder="اسم المستخدم (مثال: it.support)" class="inp">
+    <input id="ad-new-it-name" required oninput="this.value=this.value.replace(/[^\p{L}\p{M}\s.]/gu,'')" placeholder="الاسم (مثال: الدعم الفني أحمد)" class="inp">
+    <input id="ad-new-it-pass" required placeholder="كلمة المرور" class="inp">
+    <button class="btn w-full">إضافة IT</button>
+   </form>
+  </div>
+
+  <div class="card space-y-3">
+   <h3 class="text-lg font-black">إضافة دكتور</h3>
+   <form onsubmit="adminAddDoctor(event)" class="space-y-3">
+    <input id="ad-new-id" required placeholder="اسم المستخدم (مثال: doc.omar)" class="inp">
+    <input id="ad-new-name" required oninput="this.value=this.value.replace(/[^\p{L}\p{M}\s.]/gu,'')" placeholder="الاسم (مثال: د. عمر علي)" class="inp">
+    <input id="ad-new-pass" required placeholder="كلمة المرور" class="inp">
+    <button class="btn w-full">إضافة دكتور</button>
+   </form>
+  </div>
+
+  <div class="card space-y-3">
+   <h3 class="text-lg font-black">إضافة معيد</h3>
+   <form onsubmit="adminAddTA(event)" class="space-y-3">
+    <input id="ad-new-ta-id" required placeholder="اسم المستخدم (مثال: eng.omar)" class="inp">
+    <input id="ad-new-ta-name" required oninput="this.value=this.value.replace(/[^\p{L}\p{M}\s.]/gu,'')" placeholder="الاسم (مثال: م. عمر أحمد)" class="inp">
+    <input id="ad-new-ta-pass" required placeholder="كلمة المرور" class="inp">
+    <button class="btn w-full">إضافة معيد</button>
+   </form>
+  </div>
+ </div>
+
+ <div class="card space-y-3">
+  <h3 class="text-lg font-black">حسابات الدعم الفني (IT)</h3>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">المستخدم</th><th class="p-3">الاسم</th><th class="p-3 text-center">إجراءات</th></tr></thead>
+   <tbody id="ad-its-tbody" class="divide-y"></tbody></table></div>
+ </div>
+
+ <div class="card space-y-3">
+  <h3 class="text-lg font-black">أعضاء هيئة التدريس (الدكاترة)</h3>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">المستخدم</th><th class="p-3">الاسم</th><th class="p-3">عدد المواد</th><th class="p-3 text-center">إجراءات</th></tr></thead>
+   <tbody id="ad-doctors-tbody" class="divide-y"></tbody></table></div>
+ </div>
+
+ <div class="card space-y-3">
+  <h3 class="text-lg font-black">الهيئة المعاونة (المعيدون)</h3>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">المستخدم</th><th class="p-3">الاسم</th><th class="p-3">عدد المواد/السكاشن</th><th class="p-3 text-center">إجراءات</th></tr></thead>
+   <tbody id="ad-tas-tbody" class="divide-y"></tbody></table></div>
+ </div>
+
+ <div class="card space-y-3">
+  <h3 class="text-lg font-black">فتح مواد إضافية حسب السنة الدراسية</h3>
+  <p class="text-[11px] font-bold text-slate-400">الحد الأساسي 6 مواد للطالب. اختر السنة (أولى / تانية / تالتة / رابعة) وحدّد المواد اللي تتفتح لطلاب السنة دي، وهم يسجّلوها بأنفسهم فوق الحد (المادة المفتوحة تتجاوز حد عدد المواد وحد الساعات).</p>
+  <div id="ad-lv-tabs" class="flex flex-wrap gap-2"></div>
+  <div id="ad-lv-body" class="space-y-3"></div>
+ </div>
+
+ <div class="card space-y-3">
+  <h3 class="text-lg font-black">توزيع المحاضرات والسكاشن على الدكاترة والمعيدين</h3>
+  <input id="ad-search" oninput="renderAdminPortal()" placeholder="بحث بالكود أو اسم المقرر" class="inp sm:w-1/2">
+  <div class="overflow-auto max-h-[28rem] custom-scrollbar"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">الكود</th><th class="p-3">المقرر</th><th class="p-3">الدكتور المحاضر</th><th class="p-3">المعيد المسؤول</th></tr></thead>
+   <tbody id="ad-courses-tbody" class="divide-y"></tbody></table></div>
+ </div>
+</div>
+
+<div id="doctor-portal-view" class="hidden space-y-6">
+ <div class="hero"><h2 class="text-2xl font-black" id="doc-welcome-name"></h2></div>
+ <div class="card space-y-3">
+  <div>
+   <div class="flex flex-col sm:flex-row justify-between gap-3"><h3 class="text-lg font-black">جدولي الأسبوعي (المحاضرات)</h3><button onclick="printDoctorSchedule()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-bold text-xs self-start">طباعة الجدول</button></div>
+  </div>
+  <div class="overflow-x-auto custom-scrollbar"><table class="w-full text-center border-collapse text-xs min-w-[700px]">
+   <thead id="doc-schedule-thead"></thead><tbody id="doc-schedule-tbody"></tbody></table></div>
+  <div class="flex gap-4 text-[11px] font-bold"><span><span class="inline-block w-3 h-3 bg-chi-100 border border-chi-200 align-middle"></span> محاضرة</span></div>
+ </div>
+ <div id="ann-doctor" class="card"></div>
+ <div class="card space-y-4">
+  <h3 class="text-lg font-black">موادي والطلاب المسجلون</h3>
+  <div id="doc-courses-summary" class="flex flex-wrap gap-2"></div>
+  <select id="doc-course-filter" onchange="docCourseFilter=this.value;renderDoctorPortal()" class="inp sm:w-1/2"></select>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">الرقم الجامعي</th><th class="p-3">الطالب</th><th class="p-3">المقرر</th><th class="p-3">الدرجة</th></tr></thead>
+   <tbody id="doc-students-tbody" class="divide-y"></tbody></table></div>
+ </div>
+ <div class="card space-y-3">
+  <div>
+   <h3 class="text-lg font-black">عدد الطلاب المسموح بتسجيلهم</h3>
+  </div>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">الكود</th><th class="p-3">المقرر</th><th class="p-3">المسجلين حالياً</th><th class="p-3">الحد الأقصى</th><th class="p-3 text-center">إجراء</th></tr></thead>
+   <tbody id="doc-capacity-tbody" class="divide-y"></tbody></table></div>
+ </div>
+
+</div>
+
+<!-- بوابة المعيدين (TA Portal) -->
+<div id="ta-portal-view" class="hidden space-y-6">
+ <div class="hero"><h2 class="text-2xl font-black" id="ta-welcome-name"></h2></div>
+ <div class="card space-y-3">
+  <div class="flex flex-col sm:flex-row justify-between gap-3">
+   <h3 class="text-lg font-black">جدولي الأسبوعي (السكاشن فقط)</h3>
+   <button onclick="printTASchedule()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-bold text-xs self-start">طباعة الجدول</button>
+  </div>
+  <div class="overflow-x-auto custom-scrollbar"><table class="w-full text-center border-collapse text-xs min-w-[700px]">
+   <thead id="ta-schedule-thead"></thead><tbody id="ta-schedule-tbody"></tbody></table></div>
+  <div class="flex gap-4 text-[11px] font-bold"><span><span class="inline-block w-3 h-3 bg-amber-100 border border-amber-300 align-middle"></span> سكشن متوفر</span></div>
+ </div>
+ <div id="ann-ta" class="card"></div>
+ <div class="card space-y-4">
+  <h3 class="text-lg font-black">مواد السكاشن والطلاب المسجلون بها</h3>
+  <div id="ta-courses-summary" class="flex flex-wrap gap-2"></div>
+  <select id="ta-course-filter" onchange="taCourseFilter=this.value;renderTAPortal()" class="inp sm:w-1/2"></select>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">الرقم الجامعي</th><th class="p-3">الطالب</th><th class="p-3">المقرر</th><th class="p-3">المجموعة</th></tr></thead>
+   <tbody id="ta-students-tbody" class="divide-y"></tbody></table></div>
+ </div>
+</div>
+
+<div id="student-portal-view" class="hidden space-y-6">
+ <div class="hero flex flex-col md:flex-row md:items-center justify-between gap-6">
+  <div class="flex items-center gap-5">
+   <div>
+    <span id="st-major" class="px-3 py-0.5 bg-gold-500/20 rounded-full text-[11px] font-bold text-gold-400"></span>
+    <span id="st-level" class="px-3 py-0.5 bg-white/20 rounded-full text-[11px] font-bold"></span>
+    <h2 id="st-name" class="text-2xl font-black mt-1"></h2>
+    <p id="st-id" class="text-xs text-slate-300 font-mono"></p>
+   </div>
+  </div>
+  <div class="flex gap-6 bg-white/10 p-4 rounded-lg border border-white/15 justify-around">
+   <div class="text-center"><div class="text-xs font-bold text-slate-300">المعدل التراكمي</div><div class="text-3xl font-black text-gold-400" id="st-gpa-val">0.00</div></div>
+   <div class="text-center"><div class="text-xs font-bold text-slate-300">الساعات المنجزة</div><div class="text-3xl font-black"><span id="st-credits-val">0</span> <span class="text-xs font-normal text-slate-400">/ 134</span></div></div>
+  </div>
+ </div>
+ <div id="ann-student" class="card"></div>
+ <div class="p-4 bg-chi-50 border border-chi-200 rounded-lg text-chi-900 text-xs font-bold">
+  <div id="st-hours-progress-txt" class="mt-1 font-extrabold"></div>
+  <div id="st-reg-status" class="mt-1"></div>
+ </div>
+
+ <div class="card space-y-3">
+  <div class="flex flex-col sm:flex-row justify-between gap-3">
+   <div><h3 class="text-lg font-black">الجدول الدراسي الأسبوعي</h3></div>
+   <div class="flex flex-wrap gap-2 self-start"><button onclick="openSectionModal()" class="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-md font-bold text-xs">إضافة السكشن</button><button onclick="printSchedule()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-bold text-xs">طباعة الجدول</button></div>
+  </div>
+  <div class="overflow-x-auto custom-scrollbar"><table class="w-full text-center border-collapse text-xs min-w-[700px]">
+   <thead id="st-schedule-thead"></thead><tbody id="st-schedule-tbody"></tbody></table></div>
+  <div class="flex gap-4 text-[11px] font-bold"><span><span class="inline-block w-3 h-3 bg-chi-100 border border-chi-200 align-middle"></span> محاضرة</span><span><span class="inline-block w-3 h-3 bg-amber-100 border border-amber-300 align-middle"></span> سكشن</span></div>
+ </div>
+
+ <div class="card space-y-4">
+  <div class="flex flex-col sm:flex-row justify-between gap-3">
+   <div><h3 class="text-lg font-black">المقررات الدراسية وفقاً للخريطة الرسمية</h3></div>
+   <div class="flex flex-wrap gap-2"><button onclick="printTranscript()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-bold text-xs">طباعة كشف الدرجات</button><button onclick="openPrintCourses()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-bold text-xs">طباعة المقررات</button><button onclick="openAddCourseModal()" class="btn">تسجيل مقرر</button></div>
+  </div>
+  <div class="bg-slate-50 p-4 rounded-lg border grid grid-cols-1 sm:grid-cols-2 gap-4">
+   <div><label class="block text-[10px] font-bold mb-1">السنة:</label>
+    <select id="year-select-box" onchange="onYearSelectionChanged()" class="inp"></select></div>
+   <div><label class="block text-[10px] font-bold mb-1">الفصل الدراسي:</label>
+    <select id="term-select-box" onchange="filterCoursesByYearAndTerm()" class="inp"></select></div>
+  </div>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-4">الكود</th><th class="p-4">المقرر</th><th class="p-4">الساعات</th><th class="p-4">التقدير</th><th class="p-4 text-center">إجراءات</th></tr></thead>
+   <tbody id="st-courses-tbody" class="divide-y"></tbody></table></div>
+ </div>
+
+</div>
+
+<div id="student-materials-view" class="hidden space-y-6">
+ <div class="hero"><h2 class="text-2xl font-black">الكتب والشيتات</h2></div>
+ <div id="st-materials-card" class="card space-y-3 scroll-mt-24">
+  <h3 class="text-lg font-black">الكتب والشيتات</h3>
+  <div class="grid grid-cols-2 gap-3 sm:w-2/3"><select id="st-mat-course" onchange="refreshStMat()" class="inp"></select><select id="st-mat-type" onchange="refreshStMat()" class="inp"><option value="all">كل الأنواع</option><option value="book">الكتب</option><option value="sheet">الشيتات</option></select></div>
+  <input id="sub-file" type="file" class="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.zip" onchange="onSolutionChosen(this)">
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">المقرر</th><th class="p-3">النوع</th><th class="p-3">العنوان</th><th class="p-3">الدكتور</th><th class="p-3">تحميل</th><th class="p-3">حل الشيت</th></tr></thead>
+   <tbody id="st-mat-tbody" class="divide-y"></tbody></table></div>
+ </div>
+</div>
+
+<div id="doctor-materials-view" class="hidden space-y-6">
+ <div class="hero"><h2 class="text-2xl font-black">الكتب والشيتات</h2></div>
+ <div id="doc-materials-card" class="card space-y-3 scroll-mt-24">
+  <h3 class="text-lg font-black">رفع الكتب والشيتات</h3>
+  <form onsubmit="docUploadMaterial(event)" class="space-y-3">
+   <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+    <select id="mat-course" required class="inp"></select>
+    <select id="mat-type" onchange="onMatTypeChange()" class="inp"><option value="book">كتاب</option><option value="sheet">شيت</option></select>
+    <input id="mat-title" required maxlength="80" placeholder="العنوان" class="inp">
+    <input id="mat-file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.zip" class="inp">
+   </div>
+   <div id="sheet-opts" class="hidden space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+     <label class="text-xs font-bold">الدرجة العظمى:<input id="mat-max" type="number" min="1" max="1000" step="0.5" value="10" class="inp mt-1"></label>
+     <label class="flex items-center gap-1.5 text-xs font-bold pb-3"><input type="checkbox" id="mat-late"> السماح بالتسليم المتأخر</label>
+     <div><button type="button" id="due-btn" onclick="toggleDue()" class="px-4 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-md font-bold text-xs">إضافة موعد تسليم</button></div>
+    </div>
+    <div id="due-wrap" class="hidden"><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+     <label class="text-xs font-bold">تاريخ التسليم:<input id="mat-due-date" type="date" class="inp mt-1"></label>
+     <label class="text-xs font-bold">الوقت:<input id="mat-due-time" type="time" class="inp mt-1"></label>
+    </div></div>
+   </div>
+   <div class="flex justify-end"><button class="btn">رفع</button></div>
+  </form>
+  <p class="text-xs text-slate-500">الأنواع المسموحة: PDF وWord وPowerPoint وExcel وTXT وصور وZIP. الحد الأقصى 1.5 ميجابايت للملف.</p>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">المقرر</th><th class="p-3">النوع</th><th class="p-3">العنوان</th><th class="p-3">الموعد</th><th class="p-3">التسليم</th><th class="p-3 text-center">إجراءات</th></tr></thead>
+   <tbody id="doc-mat-tbody" class="divide-y"></tbody></table></div>
+ </div>
+ <div class="card space-y-3">
+  <h3 class="text-lg font-black">تسليمات الشيتات والتصحيح</h3>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+   <select id="grade-sheet" onchange="renderGrading()" class="inp"></select>
+   <select id="grade-filter" onchange="renderGrading()" class="inp"><option value="all">كل الطلاب</option><option value="submitted">سلّموا</option><option value="missing">لم يسلّموا</option><option value="ungraded">لم يُصحّح</option></select>
+   <div id="grade-summary" class="text-xs font-black text-chi-700"></div>
+  </div>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs">
+   <thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">الرقم الجامعي</th><th class="p-3">الطالب</th><th class="p-3">الحالة</th><th class="p-3">الملف</th><th class="p-3">الدرجة</th><th class="p-3">ملاحظة</th><th class="p-3 text-center">إجراء</th></tr></thead>
+   <tbody id="doc-sub-tbody" class="divide-y"></tbody></table></div>
+ </div>
+</div>
+<div id="attendance-view" class="hidden space-y-6"></div>
+</main>
+<footer class="bg-chi-900 text-slate-300 text-xs text-center py-4">جميع الحقوق محفوظة © 2026 معهد القاهرة العالي للهندسة وعلوم الحاسب والإدارة</footer>
+<div id="print-area"></div>
+
+<div id="add-course-modal" class="modal hidden">
+ <div class="bg-white rounded-lg shadow-2xl max-w-lg w-full p-6 space-y-4">
+  <div class="flex justify-between border-b pb-3">
+   <h3 class="font-black">إضافة مقرر من خريطة 134 ساعة</h3>
+   <button onclick="closeAddCourseModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 font-bold text-xs">إغلاق</button>
+  </div>
+  <form onsubmit="handleAddNewCourse(event)" class="space-y-3">
+   <div class="grid grid-cols-2 gap-3">
+    <div><label class="block text-xs font-bold mb-1">السنة:</label><select id="modal-course-year" onchange="onModalYearChanged()" class="inp"></select></div>
+    <div><label class="block text-xs font-bold mb-1">الفصل:</label><select id="modal-course-term-assign" onchange="populateOfficialCoursesDropdown()" class="inp"></select></div>
+   </div>
+   <div><label class="block text-xs font-bold mb-1">كود المقرر:</label><select id="official-course-select" onchange="onOfficialCourseSelected()" class="inp"></select></div>
+   <div class="grid grid-cols-2 gap-3">
+    <input id="preview-course-name" readonly class="inp !bg-slate-100" placeholder="اسم المقرر">
+    <input id="preview-course-credits" readonly class="inp !bg-slate-100" placeholder="الساعات">
+   </div>
+   <div><label class="block text-xs font-bold mb-1">الدكتور المحاضر (حسب تعيين الأدمن):</label><input id="preview-doctor-name" readonly class="inp !bg-slate-100" placeholder="يُحدَّد تلقائياً من الأدمن"></div>
+   <div class="flex justify-end gap-3 pt-2">
+    <button type="button" onclick="closeAddCourseModal()" class="px-5 py-2.5 bg-slate-100 rounded-md font-bold text-xs">إلغاء</button>
+    <button type="submit" class="btn">إضافة المقرر للسجل</button>
+   </div>
+  </form>
+  <div id="extra-course-box" class="hidden p-4 bg-amber-50 border border-amber-200 rounded-lg space-y-3">
+   <h4 class="font-black text-sm text-amber-800">مواد إضافية مفتوحة لك</h4>
+   <p class="text-[11px] font-bold text-amber-700">فتحها لك الأدمن، وتتسجّل فوق الحد المسموح للمواد والساعات.</p>
+   <div class="flex flex-col sm:flex-row gap-2"><select id="extra-course-select" class="inp"></select><button type="button" onclick="handleAddExtraCourse()" class="btn whitespace-nowrap">تسجيل المادة الإضافية</button></div>
+  </div>
+ </div>
+</div>
+
+<div id="print-courses-modal" class="modal hidden">
+ <div class="bg-white rounded-lg shadow-2xl max-w-sm w-full p-6 space-y-4">
+  <h3 class="font-black">طباعة المقررات</h3>
+  <div>
+   <label class="block text-xs font-bold mb-1">اختر ما تريد طباعته:</label>
+   <select id="print-term-select" class="inp"></select>
+  </div>
+  <div class="flex justify-end gap-3">
+   <button type="button" onclick="closePrintCourses()" class="px-5 py-2.5 bg-slate-100 rounded-md font-bold text-xs">إلغاء</button>
+   <button type="button" onclick="doPrintCourses()" class="btn">طباعة</button>
+  </div>
+ </div>
+</div>
+
+<div id="section-modal" class="modal hidden"><div class="bg-white rounded-lg shadow-2xl max-w-sm w-full p-6 space-y-4">
+  <h3 class="font-black">اختيار السكشن</h3>
+  <form onsubmit="saveSection(event)" class="space-y-3">
+   <div><label class="block text-xs font-bold mb-1">المقرر:</label><select id="sec-course" onchange="fillSectionOptions()" class="inp"></select></div>
+   <div><label class="block text-xs font-bold mb-1">المجموعة:</label><select id="sec-select" class="inp"></select></div>
+   <div class="flex justify-end gap-3"><button type="button" onclick="closeSectionModal()" class="px-5 py-2.5 bg-slate-100 rounded-md font-bold text-xs">إلغاء</button><button class="btn">حفظ</button></div>
+  </form></div></div>
+
+<div id="pw-modal" class="modal hidden">
+ <div class="bg-white rounded-lg shadow-2xl max-w-sm w-full p-6 space-y-4">
+  <h3 class="font-black">إعادة تعيين كلمة المرور</h3>
+  <p class="text-xs text-slate-600">الحساب: <b id="pw-target-name"></b></p>
+  <form onsubmit="savePassword(event)" class="space-y-3">
+   <input id="pw-new" required minlength="3" class="inp" placeholder="اكتب كلمة المرور الجديدة" autocomplete="off">
+   <div id="pw-error" class="hidden text-xs font-bold text-rose-600">يجب ألا تقل كلمة المرور عن 3 أحرف.</div>
+   <div class="flex justify-end gap-3">
+    <button type="button" onclick="closePwModal()" class="px-5 py-2.5 bg-slate-100 rounded-md font-bold text-xs">إلغاء</button>
+    <button type="submit" class="btn">حفظ</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<div id="selfpw-modal" class="modal hidden"><div class="bg-white rounded-lg shadow-2xl max-w-sm w-full p-6 space-y-4">
+  <h3 class="font-black">تغيير كلمة المرور</h3>
+  <form onsubmit="saveSelfPw(event)" class="space-y-3">
+   <input id="sp-old" type="password" required class="inp" placeholder="كلمة المرور الحالية">
+   <input id="sp-new" type="password" required class="inp" placeholder="كلمة المرور الجديدة">
+   <input id="sp-new2" type="password" required class="inp" placeholder="تأكيد كلمة المرور الجديدة">
+   <div id="sp-error" class="hidden text-xs font-bold text-rose-600"></div>
+   <div class="flex justify-end gap-3"><button type="button" onclick="closeSelfPw()" class="px-5 py-2.5 bg-slate-100 rounded-md font-bold text-xs">إلغاء</button><button class="btn">حفظ</button></div>
+  </form></div></div>
+
+<div id="confirm-modal" class="modal hidden">
+ <div class="bg-white rounded-lg shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+  <div><h4 id="confirm-title" class="font-black"></h4><p id="confirm-body" class="text-xs text-slate-600 mt-1"></p><input id="confirm-type" class="inp hidden mt-2" autocomplete="off"></div>
+  <div class="flex gap-3">
+   <button type="button" onclick="closeConfirm()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-md font-bold text-xs">إلغاء</button>
+   <button type="button" id="confirm-yes-btn" onclick="confirmYes()" class="flex-1 btn">تأكيد</button>
+  </div>
+ </div>
+</div>
+
+<div id="custom-msg-modal" class="modal hidden">
+ <div class="bg-white rounded-lg shadow-2xl max-w-sm w-full p-6 text-center space-y-4">
+  <div><h4 id="msg-title" class="font-black"></h4><p id="msg-body" class="text-xs text-slate-600 mt-1"></p></div>
+  <button onclick="closeCustomMsg()" class="btn w-full">موافق</button>
+ </div>
+</div>
+
+<div id="course-detail-modal" class="modal hidden">
+ <div class="bg-white rounded-lg shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto custom-scrollbar p-6 space-y-4">
+  <div class="flex items-start justify-between gap-3">
+   <div><h3 id="cd-title" class="text-lg font-black"></h3><p id="cd-sub" class="text-xs font-bold text-slate-500 mt-1"></p></div>
+   <button type="button" onclick="closeCourseDetails()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-md font-bold text-xs">إغلاق</button>
+  </div>
+  <div id="course-detail-body" class="space-y-4"></div>
+ </div>
+</div>
+
+<script>
+const ORD=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن"];
+const LV=["الأول","الأول","الثاني","الثاني","الثالث","الثالث","الرابع","الرابع"];
+const YEARS=["YEAR [2024-2025]","YEAR [2025-2026]","YEAR [2026-2027]","YEAR [2027-2028]"];
+const TERMS=ORD.map((o,i)=>({key:`العمود ${o} - المستوى ${LV[i]} (ترم ${i+1})`,label:`الفصل الدراسي ${o} (ترم ${i+1})`,year:YEARS[i>>1],level:`المستوى ${LV[i]}`}));
+const RAW=[
+[["H101","اللغة الإنجليزية (1)",2],["H203","أخلاقيات الحاسوب",2],["BS111","رياضة (1)",3],["H216","فيزياء",3],["CS122","حزم برامج الحاسوب",3],["CS121","مقدمة في علوم الحاسوب",3]],
+[["H102","اللغة الإنجليزية (2)",2],["CS123","برمجة الحاسبات",2],["BS112","رياضة (2)",3],["BS113","الرياضيات غير المتصلة",3],["BS114","الجبر الخطي",3],["H204","حقوق الإنسان",3]],
+[["H205","إدارة الأعمال",2],["CS124","البرمجة الشيئية",3],["CS226","مقدمة في نظم قواعد البيانات",3],["BS115","إحصاء واحتمالات",3],["H206","ضبط وتوكيد الجودة",2],["BS217","التصميم المنطقي",3]],
+[["BS218","بحوث العمليات",3],["CS225","هياكل البيانات والخوارزميات",3],["CS227","مقدمة نظم التشغيل",3],["CS228","معالجة الملفات",3],["CS229","تحليل وتصميم النظم",3],["H207","اقتصاديات الحاسبة",2]],
+[["CS331","لغة التجميع",3],["CS333","برمجة الويب",3],["CS334","هندسة البرمجيات",3],["CS338","البرمجة المنطقية",3],["CS337","مقدمة في شبكات الحاسب",3],["CS3_1","اختياري (1)",3]],
+[["CS332","بناء الحاسب",3],["CS336","تعلم الآلة",3],["CS339","الرسم بالحاسب",3],["CS3_2","اختياري (2)",3],["CS452","تطوير تطبيقات الجوال",3]],
+[["CS335","نظرية وتصميم المترجمات",3],["CS451","الذكاء الاصطناعي",3],["CS453","معالجة الصور الرقمية",3],["CS4_3","اختياري (3)",3],["CS4_4","اختياري (4)",3],["CS441","مشروع التخرج (1)",3]],
+[["CS4_5","اختياري (5)",3],["CS4_6","اختياري (6)",3],["CS4_7","اختياري (7)",3],["CS454","الأنظمة الموزعة",3],["CS455","أمن المعلومات",3],["CS462","مشروع التخرج (2)",3]]
+];
+const OFFICIAL_CS_COURSES={};
+RAW.forEach((list,t)=>list.forEach(([code,name,credits])=>{OFFICIAL_CS_COURSES[code]={name,credits,term:TERMS[t].key,level:TERMS[t].level};}));
+
+const PREREQ={
+ H102:["H101"],
+ BS112:["BS111"],BS113:["BS111"],BS114:["BS111"],BS115:["BS111"],BS218:["BS111"],CS455:["BS111"],
+ CS124:["CS123"],CS225:["CS123"],CS229:["CS123"],CS334:["CS123"],
+ CS227:["CS121"],CS228:["CS121"],
+ CS333:["CS124"],CS338:["CS124"],CS452:["CS124"],
+ CS337:["CS227"],CS454:["CS337"],
+ CS331:["BS217"],CS332:["CS331"],CS335:["CS332"],
+ CS336:["BS115"],CS339:["BS114"],CS453:["BS114"],
+ CS451:["CS225"],CS441:["CS229"],CS462:["CS441"]
+};
+const LEVEL_NAMES=["المستوى الأول","المستوى الثاني","المستوى الثالث","المستوى الرابع"];
+const LEVEL_CUM=(()=>{const per=[0,0,0,0];RAW.forEach((list,t)=>list.forEach(([,,cr])=>{per[t>>1]+=cr;}));let a=0;return per.map(x=>a+=x);})();
+const levelFromCredits=cr=>{let l=0;while(l<3&&cr>=LEVEL_CUM[l])l++;return l;};
+function autoPromote(st){
+ const{completedCredits}=calculateStudentStats(st),target=levelFromCredits(completedCredits),cur=LEVEL_NAMES.indexOf(st.level);
+ if(target>cur){st.level=LEVEL_NAMES[target];return true;}
+ return false;
+}
+const GRADE_POINTS_MAP={"A+":4,"A":4,"A-":3.7,"B+":3.3,"B":3,"B-":2.7,"C+":2.3,"C":2,"C-":1.7,"D+":1.3,"D":1,"F":0,"-":0};
+// كل المواد (3 ساعات) لها سكاشن + مواد ساعتين محددة (EXTRA_SEC) - باقي مواد الساعتين محاضرات فقط
+const EXTRA_SEC=new Set(["CS123","H207"]); // مواد ساعتين ولها سكاشن
+const hasSec=code=>!!OFFICIAL_CS_COURSES[code]&&(OFFICIAL_CS_COURSES[code].credits>=3||EXTRA_SEC.has(code));
+const SEC_GROUPS=3;
+const DOCTORS=["أ.د. أحمد محمود","د. سارة حسن","د. مروة طارق","أ.د. محمد عبد الله","د. خالد سمير","د. حسام الدين"];
+const TAS=["م. عمر أحمد","م. ياسمين إبراهيم","م. مصطفى محمود","م. آية السيد","م. نور خالد","م. كريم عادل"];
+const hashCode=c=>[...c].reduce((a,ch)=>a+ch.charCodeAt(0),0);
+const docFor=c=>DOCTORS[hashCode(c)%DOCTORS.length];
+const isPending=c=>!c.grade||c.grade==="-";
+const MAX_COURSES_PER_TERM=6;
+const MAX_COURSE_CAPACITY=200;
+const capFor=code=>capacities[code]||MAX_COURSE_CAPACITY;
+const DOCTOR_IDS=["doc.ahmed","doc.sara","doc.marwa","doc.mohamed","doc.khaled","doc.hossam"];
+const TA_IDS=["eng.omar","eng.yasmin","eng.mostafa","eng.aya","eng.nour","eng.karim"];
+const defaultDoctors=()=>DOCTORS.map((n,i)=>({id:DOCTOR_IDS[i],name:n,password:"123"}));
+const defaultTAs=()=>TAS.map((n,i)=>({id:TA_IDS[i],name:n,password:"123"}));
+const defaultAssignments=()=>{const a={};Object.keys(OFFICIAL_CS_COURSES).forEach(c=>a[c]=DOCTOR_IDS[hashCode(c)%DOCTOR_IDS.length]);return a;};
+const defaultTaAssignments=()=>{const a={};Object.keys(OFFICIAL_CS_COURSES).filter(hasSec).forEach((c,i)=>a[c]=TA_IDS[i%TA_IDS.length]);return a;};
+
+function mkCourse(code,t,grade){const o=OFFICIAL_CS_COURSES[code];return{code,name:o.name,credits:o.credits,grade,points:GRADE_POINTS_MAP[grade]||0,doctor:docFor(code),level:o.level,term:o.term,year:TERMS[t].year};}
+function mkStudent(id,name,password,level,doneTerms,pendingTerm,over){
+ const courses=[];
+ RAW.forEach((list,t)=>{
+  if(t<doneTerms)list.forEach(([c])=>courses.push(mkCourse(c,t,over[c]||"A")));
+  else if(t===pendingTerm)list.forEach(([c])=>courses.push(mkCourse(c,t,"-")));
+ });
+ return{id,name,password,major:"علوم الحاسب (Computer Science)",level,courses};
+}
+const defaultStudents=()=>[
+ mkStudent("202310452","محمد إبراهيم السيد","123","المستوى الرابع",6,6,{H203:"A-",BS111:"B+"}),
+ mkStudent("2024030106","كنزي سيد إبراهيم","kenzysayed","المستوى الثاني",2,2,{H203:"A-",BS111:"B+"}),
+ mkStudent("202310453","فاطمة أحمد علي","123","المستوى الأول",1,-1,{H101:"A+"})
+];
+
+let studentsData=defaultStudents(),doctorsData=defaultDoctors(),tasData=defaultTAs(),assignments=defaultAssignments(),taAssignments=defaultTaAssignments(),capacities={};
+let itAccounts=[{id:"it.admin",name:"الدعم الفني الرئيسي",password:"123"}];
+let announcements=[{id:1,title:"بدء التسجيل للفصل الدراسي الحالي",body:"يرجى من الطلاب استكمال تسجيل المقررات قبل نهاية الأسبوع.",date:"27/10/2026"}],regOpen=true,levelExtra={};
+const doctorName=code=>{const d=doctorsData.find(x=>x.id===assignments[code]);return d?d.name:null;};
+const taName=code=>{const t=tasData.find(x=>x.id===taAssignments[code]);return t?t.name:null;};
+let currentUserSession=null,activeStudentId="202310452",currentTermFilter="all",currentYearFilter="all";
+let materials=[],submissions=[],attendance={},attCtx=null;
+const KEY="chi_portal_v2";
+function saveStateToStorage(){try{localStorage.setItem(KEY,JSON.stringify({announcements,regOpen,levelExtra,studentsData,doctorsData,tasData,assignments,taAssignments,capacities,itAccounts,currentUserSession,activeStudentId,materials,submissions,attendance}));return true;}catch(e){console.error(e);return false;}}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){studentsData=s.studentsData||studentsData;announcements=s.announcements||announcements;if(s.regOpen!==undefined)regOpen=s.regOpen;levelExtra=s.levelExtra||levelExtra;doctorsData=s.doctorsData||doctorsData;tasData=s.tasData||tasData;assignments=s.assignments||assignments;taAssignments=s.taAssignments||taAssignments;capacities=s.capacities||capacities;if(s.itAccounts)itAccounts=s.itAccounts;else if(s.itAccount)itAccounts=[s.itAccount];currentUserSession=s.currentUserSession;activeStudentId=s.activeStudentId||activeStudentId;materials=s.materials||materials;submissions=s.submissions||submissions;attendance=s.attendance||attendance;}}catch(e){console.error(e);}}
+
+const $=id=>document.getElementById(id);
+let confirmCb=null,confirmMust=null;
+function askConfirm(title,body,cb,danger=false,must=null){
+ confirmMust=must;const ci=$('confirm-type');ci.value='';ci.classList.toggle('hidden',!must);if(must)ci.placeholder='اكتب للتأكيد: '+must;
+ confirmCb=cb;$('confirm-title').innerText=title;$('confirm-body').innerText=body;
+ const b=$('confirm-yes-btn');b.className="flex-1 btn"+(danger?" !bg-rose-600 hover:!bg-rose-700":"");
+ b.innerText=danger?"نعم، احذف":"نعم، تأكيد";
+ $('confirm-modal').classList.remove('hidden');
+}
+function closeConfirm(){$('confirm-modal').classList.add('hidden');confirmCb=null;}
+function confirmYes(){if(confirmMust&&$('confirm-type').value.trim()!==confirmMust){$('confirm-type').focus();return;}const cb=confirmCb;closeConfirm();if(cb)cb();}
+
+const validName=n=>/^[\p{L}\p{M}\s.]+$/u.test(n)&&/\p{L}/u.test(n);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const countEnrolled=code=>studentsData.filter(s=>s.courses.some(c=>c.code===code&&isPending(c))).length;
+function calculateStudentStats(st){
+ let completedCredits=0,registeredCredits=0,pts=0,graded=0;
+ st.courses.forEach(c=>{if(c.retaken&&st.courses.some(x=>x!==c&&x.code===c.code&&!isPending(x)))return;const cr=Number(c.credits)||0;
+  if(isPending(c))registeredCredits+=cr;
+  else{graded+=cr;pts+=cr*(Number(c.points)||0);if(c.grade!=="F")completedCredits+=cr;}});
+ return{completedCredits,registeredCredits,gradedCredits:graded,gpa:graded?(pts/graded).toFixed(2):"0.00"};
+}
+function maxCreditsFor(gpa,graded){const g=parseFloat(gpa);if(!graded)return 16;return g>=3?21:16;}
+function showCustomMsg(title,body,type="success"){
+ $('msg-title').innerText=title;$('msg-body').innerText=body;
+ $('custom-msg-modal').classList.remove('hidden');
+}
+const closeCustomMsg=()=>$('custom-msg-modal').classList.add('hidden');
+
+function fillYearSelect(sel,withAll){sel.innerHTML=(withAll?'<option value="all">جميع السنوات</option>':'')+YEARS.map((y,i)=>`<option value="${y}">${y} (المستوى ${LV[i*2]})</option>`).join('');}
+function fillTermSelect(sel,year,withAll){
+ const list=year&&year!=="all"?TERMS.filter(t=>t.year===year):TERMS;
+ sel.innerHTML=(withAll?'<option value="all">جميع الفصول (السجل الكامل)</option>':'')+list.map(t=>`<option value="${t.key}">${t.label}</option>`).join('');
+}
+function onYearSelectionChanged(){currentYearFilter=$('year-select-box').value;fillTermSelect($('term-select-box'),currentYearFilter,true);currentTermFilter="all";renderStudentPortal();}
+function filterCoursesByYearAndTerm(){currentYearFilter=$('year-select-box').value;currentTermFilter=$('term-select-box').value;renderStudentPortal();}
+
+const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
+const SLOTS=["09:00 - 10:30","10:30 - 12:00","12:00 - 13:30","13:30 - 15:00"];
+let sched={};
+function buildSched(){
+ const used={},tu={},out={},N=DAYS.length*SLOTS.length,codes=Object.keys(OFFICIAL_CS_COURSES);
+ codes.forEach(code=>{
+  const info=OFFICIAL_CS_COURSES[code],doc=assignments[code],T=info.term;
+  const du=doc?(used[doc]=used[doc]||new Set()):new Set(),tt=tu[T]=tu[T]||new Set();
+  const start=hashCode(code)%N;let r=[0,0];
+  search:for(let pass=0;pass<3;pass++)for(let i=0;i<N;i++){
+   const x=(start+i)%N,d=Math.floor(x/SLOTS.length),sl=x%SLOTS.length,k=d+"-"+sl;
+   if(du.has(k)||(pass<2&&tt.has(k)))continue;
+   du.add(k);tt.add(k);r=[d,sl];break search;
+  }
+  out[code]={d:r[0],s:r[1]};
+ });
+ const taUsed={},termSec={};
+ codes.forEach(code=>{
+  if(!hasSec(code))return;
+  const info=OFFICIAL_CS_COURSES[code],ta=taAssignments[code];
+  const tset=ta?(taUsed[ta]=taUsed[ta]||new Set()):new Set();
+  const ts=termSec[info.term]=termSec[info.term]||new Set();
+  const lec=new Set(),mine=new Set(),secs=[];
+  codes.forEach(o=>{if(OFFICIAL_CS_COURSES[o].term===info.term)lec.add(out[o].d+"-"+out[o].s);});
+  for(let g=0;g<SEC_GROUPS;g++){
+   const start=(hashCode(code)*7+3+g*9)%N;let pick=null;
+   // شرط إجباري: المعيد لا يكون عنده أكتر من سكشن في نفس الميعاد
+   for(let pass=0;pass<4&&!pick;pass++)for(let i=0;i<N&&!pick;i++){
+    const x=(start+i)%N,d=Math.floor(x/SLOTS.length),sl=x%SLOTS.length,k=d+"-"+sl;
+    if(mine.has(k)||tset.has(k))continue;
+    if(pass<3&&lec.has(k))continue;
+    if(pass<2&&ts.has(k))continue;
+    if(pass<1&&d===out[code].d)continue;
+    pick=[d,sl];
+   }
+   if(!pick){for(let i=0;i<N&&!pick;i++){const x=(start+i)%N,d=Math.floor(x/SLOTS.length),sl=x%SLOTS.length;if(!mine.has(d+"-"+sl))pick=[d,sl];}}
+   mine.add(pick[0]+"-"+pick[1]);tset.add(pick[0]+"-"+pick[1]);ts.add(pick[0]+"-"+pick[1]);secs.push({d:pick[0],s:pick[1]});
+  }
+  out[code].secs=secs;
+ });
+ sched=out;
+ studentsData.forEach(autoAssignSections);
+}
+function balanceTAs(){
+ const cap=Math.floor(DAYS.length*SLOTS.length/SEC_GROUPS),codes=Object.keys(OFFICIAL_CS_COURSES).filter(hasSec);
+ for(let i=0;i<TA_IDS.length&&tasData.length*cap<codes.length;i++){if(!tasData.some(t=>t.id===TA_IDS[i]))tasData.push({id:TA_IDS[i],name:TAS[i],password:"123"});}
+ const load={};tasData.forEach(t=>load[t.id]=0);
+ codes.forEach(c=>{const t=taAssignments[c];if(t&&load[t]!==undefined)load[t]++;});
+ codes.forEach(c=>{const t=taAssignments[c];
+  if(t&&load[t]!==undefined&&load[t]>cap){
+   const alt=tasData.filter(x=>load[x.id]<cap).sort((a,b)=>load[a.id]-load[b.id])[0];
+   if(alt){load[t]--;load[alt.id]++;taAssignments[c]=alt.id;}
+  }});
+ codes.forEach(c=>{if(!taAssignments[c]){const alt=tasData.filter(x=>load[x.id]<cap).sort((a,b)=>load[a.id]-load[b.id])[0];if(alt){load[alt.id]++;taAssignments[c]=alt.id;}}});
+}
+const secKey=(code,g)=>{const x=sched[code]&&sched[code].secs&&sched[code].secs[g-1];return x?x.d+"-"+x.s:null;};
+const slotKeys=(code,g)=>{const x=sched[code];if(!x)return[];const k=[x.d+"-"+x.s];if(g){const q=secKey(code,g);if(q)k.push(q);}return k;};
+const secGroup=(st,c)=>hasSec(c.code)&&c.sec?c.sec:0;
+const SEC_CAP=Math.ceil(MAX_COURSE_CAPACITY/SEC_GROUPS);
+function autoAssignSections(st){
+ const pend=st.courses.filter(c=>isPending(c)&&hasSec(c.code)&&sched[c.code]&&sched[c.code].secs);
+ const busy=new Set();
+ st.courses.filter(isPending).forEach(c=>{const x=sched[c.code];if(x)busy.add(x.d+"-"+x.s);});
+ pend.forEach(c=>{
+  if(c.sec>=1&&c.sec<=SEC_GROUPS){const k=secKey(c.code,c.sec);if(k&&!busy.has(k)){busy.add(k);return;}}
+  delete c.sec;
+ });
+ pend.forEach(c=>{
+  if(c.sec)return;
+  let best=0,bn=1e9;
+  for(let g=1;g<=SEC_GROUPS;g++){const k=secKey(c.code,g),n=countSec(c.code,g);if(!k||busy.has(k)||n>=SEC_CAP)continue;if(n<bn){bn=n;best=g;}}
+  if(best){c.sec=best;busy.add(secKey(c.code,best));}
+ });
+}
+const countSec=(code,g)=>studentsData.filter(s=>s.courses.some(c=>c.code===code&&isPending(c)&&secGroup(s,c)===g)).length;
+function stItems(st){const it=[];st.courses.filter(isPending).forEach(c=>{const x=sched[c.code];if(!x)return;it.push({c,sec:false,d:x.d,s:x.s});const g=secGroup(st,c);if(g&&x.secs){const q=x.secs[g-1];it.push({c,sec:true,d:q.d,s:q.s});}});return it;}
+function renderSchedule(st){
+ const items=stItems(st);
+ $('st-schedule-thead').innerHTML=`<tr class="bg-chi-700 text-white font-bold"><th class="p-3 border border-chi-800">الوقت / اليوم</th>${DAYS.map(d=>`<th class="p-3 border border-chi-800">${d}</th>`).join("")}</tr>`;
+ $('st-schedule-tbody').innerHTML=SLOTS.map((lbl,s)=>`<tr><td class="p-3 border bg-slate-50 font-black whitespace-nowrap">${lbl}</td>${DAYS.map((_,d)=>{
+  const its=items.filter(x=>x.d===d&&x.s===s);
+  if(!its.length)return `<td class="p-2 border text-slate-300">—</td>`;
+  return `<td class="p-2 border">${its.map(it=>{const c=it.c;return it.sec
+   ?`<div class="mb-1 p-1 rounded bg-amber-50"><div class="font-black text-amber-800">${esc(c.name)}</div><div class="text-[10px] font-mono text-amber-700">${esc(c.code)}</div><div class="text-[10px] font-bold text-amber-700">سكشن - مجموعة ${secGroup(st,c)} (${esc(taName(c.code)||'م. غير محدد')})</div></div>`
+   :`<div class="mb-1 p-1 rounded bg-chi-50"><div class="font-black text-chi-800">${esc(c.name)}</div><div class="text-[10px] font-mono text-chi-700">${esc(c.code)}</div><div class="text-[10px] text-slate-500">محاضرة - ${esc(c.doctor||'')}</div></div>`;}).join("")}</td>`;
+ }).join("")}</tr>`).join("");
+}
+
+function renderStudentPortal(){
+ const st=studentsData.find(s=>s.id===activeStudentId)||studentsData[0];if(!st)return;
+ if(autoPromote(st))saveStateToStorage();
+ $('st-name').innerText=st.name;$('st-major').innerText=st.major;$('st-level').innerText=st.level;
+ $('st-id').innerText=`الرقم الجامعي: ${st.id}`;
+ const{completedCredits,registeredCredits,gradedCredits,gpa}=calculateStudentStats(st);
+ $('st-gpa-val').innerText=gpa;$('st-credits-val').innerText=completedCredits;
+ renderSchedule(st);renderStudentMaterials(st);
+ $('st-reg-status').innerHTML=(regOpen?'<span class="text-emerald-700">باب التسجيل مفتوح</span>':'<span class="text-rose-600">باب التسجيل مغلق حالياً</span>')+(gradedCredits>0&&parseFloat(gpa)<2?' <span class="text-rose-600">إنذار أكاديمي: المعدل التراكمي أقل من 2.00</span>':'');
+ const max=maxCreditsFor(gpa,gradedCredits);
+ $('st-hours-progress-txt').innerHTML=registeredCredits>max
+  ?`<span class="text-rose-600">الساعات المسجلة (${registeredCredits}) تتجاوز الحد المسموح (${max}) بناءً على المعدل!</span>`
+  :`المعدل ${gpa} ➔ المسجلة قيد الدراسة: ${registeredCredits} / الحد الأقصى: ${max} ساعة • المواد: ${st.courses.filter(isPending).length} / ${MAX_COURSES_PER_TERM}${(levelExtra[st.level]&&levelExtra[st.level].length)?' • مفتوح لك إضافياً: '+levelExtra[st.level].join('، '):''}${(parseFloat(gpa)<1.5&&gradedCredits>0)?" — يُسمح بإعادة المواد الراسب فيها فقط":""}`;
+ let list=st.courses.filter(c=>!(c.grade==="F"&&st.courses.some(x=>x!==c&&x.code===c.code&&x.grade!=="F")));
+ if(currentYearFilter!=="all")list=list.filter(c=>c.year===currentYearFilter);
+ if(currentTermFilter!=="all")list=list.filter(c=>c.term===currentTermFilter);
+ const tb=$('st-courses-tbody');
+ if(!list.length){tb.innerHTML=`<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">لا توجد مقررات مطابقة.</td></tr>`;return;}
+ tb.innerHTML=list.map(c=>{
+  const p=isPending(c);
+  return `<tr class="hover:bg-slate-50">
+   <td class="p-4 font-mono font-black text-chi-700">${c.code}</td>
+   <td class="p-4 font-bold"><span>${c.name}</span>${c.retake?' <span class="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[10px]">إعادة</span>':''}
+    <span class="block text-[10px] text-slate-400 font-normal">${c.year||''} • ${(TERMS.find(t=>t.key===c.term)||{}).label||''}</span></td>
+   <td class="p-4 font-bold">${c.credits} ساعات</td>
+   <td class="p-4">${p?`<span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg font-black">قيد الدراسة</span>`:`<span class="px-2.5 py-1 bg-chi-50 text-chi-800 border border-chi-200 rounded-lg font-black">${c.grade} (${c.points.toFixed(1)})</span>`}</td>
+   <td class="p-4 text-center">${p?`<button data-id="${esc(st.id)}" data-code="${c.code}" onclick="removeCourseFromStudent(this.dataset.id,this.dataset.code)" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold" title="حذف">حذف</button>`:`<span class="text-[11px] font-bold text-slate-400 bg-slate-100 px-2 py-1 rounded-lg">معتمدة</span>`}</td></tr>`;
+ }).join("");
+}
+
+function onModalYearChanged(){fillTermSelect($('modal-course-term-assign'),$('modal-course-year').value,false);populateOfficialCoursesDropdown();}
+function populateOfficialCoursesDropdown(){
+ const sel=$('official-course-select'),term=$('modal-course-term-assign').value;
+ const st=studentsData.find(s=>s.id===activeStudentId);
+ const have=st?st.courses.filter(c=>c.grade!=="F").map(c=>c.code):[];
+ const stats=st?calculateStudentStats(st):null;
+ const restricted=!!stats&&parseFloat(stats.gpa)<1.5&&stats.gradedCredits>0;
+ const failedCodes=st?st.courses.filter(c=>c.grade==="F").map(c=>c.code):[];
+ const extraCodes=st?(levelExtra[st.level]||[]):[];
+ populateExtraCourses();
+ sel.innerHTML='<option value="">-- اختر كود المقرر --</option>'+Object.entries(OFFICIAL_CS_COURSES)
+  .filter(([code,i])=>i.term===term&&!have.includes(code)&&!extraCodes.includes(code)&&(!restricted||failedCodes.includes(code)))
+  .map(([code,i])=>`<option value="${code}">${code} : ${i.name} (${i.credits} س) - [مسجل بها ${countEnrolled(code)} / ${capFor(code)}]${(st&&st.courses.some(c=>c.code===code&&c.grade==="F")&&!have.includes(code))?" - إعادة":""}</option>`).join("");
+ onOfficialCourseSelected();
+}
+function onOfficialCourseSelected(){
+ const code=$('official-course-select').value,c=OFFICIAL_CS_COURSES[code];
+ $('preview-course-name').value=c?c.name:"";
+ $('preview-course-credits').value=c?`${c.credits} ساعات معتمدة`:"";
+ $('preview-doctor-name').value=c?(doctorName(code)||'غير معيّن'):'';
+}
+function openAddCourseModal(){
+ fillYearSelect($('modal-course-year'),false);
+ $('modal-course-year').value=currentYearFilter!=="all"?currentYearFilter:YEARS[0];
+ fillTermSelect($('modal-course-term-assign'),$('modal-course-year').value,false);
+ if(currentTermFilter!=="all")$('modal-course-term-assign').value=currentTermFilter;
+ $('preview-doctor-name').value="";
+ populateOfficialCoursesDropdown();
+ $('add-course-modal').classList.remove('hidden');
+}
+const closeAddCourseModal=()=>$('add-course-modal').classList.add('hidden');
+
+function handleAddNewCourse(e){e.preventDefault();registerCourse($('official-course-select').value,$('modal-course-year').value,$('modal-course-term-assign').value,false);}
+function populateExtraCourses(){
+ const box=$('extra-course-box'),sel=$('extra-course-select');if(!box||!sel)return;
+ const st=studentsData.find(s=>s.id===activeStudentId);
+ const codes=st?(levelExtra[st.level]||[]).filter(c=>OFFICIAL_CS_COURSES[c]&&!st.courses.some(x=>x.code===c&&x.grade!=="F")):[];
+ box.classList.toggle('hidden',!codes.length);
+ sel.innerHTML='<option value="">-- اختر المادة الإضافية --</option>'+codes.map(c=>{const i=OFFICIAL_CS_COURSES[c],t=TERMS.find(x=>x.key===i.term);return `<option value="${c}">${c} : ${esc(i.name)} (${i.credits} س) - ${t?esc(t.label):''} - [مسجل بها ${countEnrolled(c)} / ${capFor(c)}]</option>`;}).join("");
+}
+function handleAddExtraCourse(){
+ const code=$('extra-course-select').value,info=OFFICIAL_CS_COURSES[code];
+ if(!info)return showCustomMsg('تنبيه','اختر المادة الإضافية أولاً.','warning');
+ const t=TERMS.find(x=>x.key===info.term);registerCourse(code,t.year,t.key,true);
+}
+function registerCourse(code,year,term,extra){
+ const info=OFFICIAL_CS_COURSES[code];
+ const doctor=doctorName(code);
+ if(!info)return showCustomMsg('تنبيه','يرجى اختيار كود المادة من القائمة الرسمية','warning');
+ if(!regOpen)return showCustomMsg('التسجيل مغلق','باب التسجيل مغلق حالياً، يرجى التواصل مع شؤون الطلاب.','warning');
+ if(!doctor)return showCustomMsg('لا يوجد دكتور','لم يعيّن الأدمن دكتوراً لهذه المادة بعد، ولا يمكن التسجيل فيها.','warning');
+ const st=studentsData.find(s=>s.id===activeStudentId);if(!st)return;
+ const order=TERMS.map(t=>t.key),target=order.indexOf(term);
+ const{registeredCredits,gradedCredits,gpa}=calculateStudentStats(st);
+ const g=parseFloat(gpa),honors=gradedCredits>0&&g>=3;
+ const lastDone=Math.max(-1,...st.courses.filter(c=>!isPending(c)).map(c=>order.indexOf(c.term)));
+ const base=Math.max(lastDone+1,Math.max(0,LEVEL_NAMES.indexOf(st.level))*2),lim=Math.min(base+(honors?1:0),TERMS.length-1);
+ if(target>lim)return showCustomMsg('فصل غير متاح',`لا يمكنك التسجيل في هذا الفصل بعد. أبعد فصل متاح لك حالياً: ${TERMS[lim].label}.`,'warning');
+ const early=st.courses.find(c=>order.indexOf(c.term)<target&&isPending(c));
+ if(early&&!honors)return showCustomMsg('مادة سابقة قيد الدراسة',`لا يمكن تسجيل ${code} في فصل لاحق لأن المقرر ${early.code} (${early.name}) ما زال قيد الدراسة في فصل أسبق. هذا مسموح فقط لمن معدله التراكمي 3.00 أو أعلى.`,'warning');
+ const missing=(PREREQ[code]||[]).filter(p=>!st.courses.some(c=>c.code===p&&!isPending(c)&&c.grade!=="F"));
+ if(missing.length)return showCustomMsg('مقرر مترتب على مادة غير مجتازة',`المقرر ${code} يتطلب اجتياز (${missing.join('، ')}) أولاً.`,'warning');
+ const mine=slotKeys(code),clash=st.courses.find(c=>isPending(c)&&c.code!==code&&slotKeys(c.code,secGroup(st,c)).some(k=>mine.includes(k)));
+ if(clash)return showCustomMsg('تعارض في المواعيد',`ميعاد ${info.name} يتعارض مع ${clash.name} المسجلة لديك.`,'warning');
+ const isRetake=st.courses.some(c=>c.code===code&&c.grade==="F");
+ if(g<1.5&&gradedCredits>0&&!isRetake)return showCustomMsg('إيقاف التسجيل',`معدلك (${gpa}) أقل من 1.5، ولا يُسمح لك إلا بإعادة المواد التي رسبت فيها.`,'warning');
+ if(st.courses.some(c=>c.code===code&&c.grade!=="F"))return showCustomMsg('المادة مسجلة مسبقاً',`المقرر ${code} مسجل بالفعل.`,'warning');
+ if(countEnrolled(code)>=capFor(code))return showCustomMsg('المجموعة مكتملة',`وصل عدد المسجلين في (${info.name}) إلى الحد الذي حدده الدكتور (${capFor(code)} طالب).`,'warning');
+ const unlocked=!!extra&&(levelExtra[st.level]||[]).includes(code);
+ if(!unlocked&&st.courses.filter(c=>c.year===year&&c.term===term&&c.grade!=="F").length>=MAX_COURSES_PER_TERM)return showCustomMsg('تجاوز الحد الأقصى للمواد',`لا يمكن تسجيل أكثر من ${MAX_COURSES_PER_TERM} مواد في الفصل الواحد.`,'warning');
+ if(!unlocked&&st.courses.filter(c=>isPending(c)).length>=MAX_COURSES_PER_TERM)return showCustomMsg('تجاوز الحد الأقصى للمواد',`لا يمكن أن يكون لديك أكثر من ${MAX_COURSES_PER_TERM} مواد قيد الدراسة في نفس الوقت.`,'warning');
+ const max=maxCreditsFor(gpa,gradedCredits);
+ if(!unlocked&&registeredCredits+info.credits>max)return showCustomMsg('تجاوز الحد الأقصى للساعات',`معدلك (${gpa}) يحدد الحد الأقصى بـ ${max} ساعة.`,'warning');
+ askConfirm('تأكيد التسجيل',`هل تريد تسجيل المقرر ${info.name} (${code}) مع ${doctor}؟`,()=>{
+  st.courses.filter(x=>x.code===code&&x.grade==="F").forEach(x=>x.retaken=true);
+  const c={code,name:info.name,credits:info.credits,grade:"-",points:0,doctor,level:info.level,term,year,retake:isRetake};
+  st.courses.push(c);
+  autoAssignSections(st);
+  saveStateToStorage();closeAddCourseModal();renderStudentPortal();
+  showCustomMsg('تم التسجيل',`تمت إضافة ${info.name} إلى الجدول الدراسي.`,'success');
+ });
+}
+let secCode=null;
+function openSectionModal(){
+ const st=studentsData.find(x=>x.id===activeStudentId);if(!st)return;
+ if(!regOpen)return showCustomMsg('التسجيل مغلق','لا يمكن تعديل السكشن بعد إغلاق باب التسجيل.','warning');
+ const list=st.courses.filter(x=>isPending(x)&&hasSec(x.code)&&sched[x.code]);
+ if(!list.length)return showCustomMsg('لا توجد مواد','لا توجد ضمن موادك الحالية مواد لها سكاشن.','warning');
+ $('sec-course').innerHTML=list.map(x=>`<option value="${x.code}">${x.code} : ${esc(x.name)}${x.sec?` (مجموعة ${x.sec})`:""}</option>`).join("");
+ fillSectionOptions();$('section-modal').classList.remove('hidden');
+}
+function fillSectionOptions(){
+ const st=studentsData.find(x=>x.id===activeStudentId),code=$('sec-course').value,c=st&&st.courses.find(x=>x.code===code&&isPending(x));
+ if(!c)return;secCode=code;
+ const busy=new Set(slotKeys(code));
+ st.courses.filter(x=>isPending(x)&&x!==c).forEach(x=>slotKeys(x.code,secGroup(st,x)).forEach(k=>busy.add(k)));
+ $('sec-select').innerHTML=[1,2,3].map(g=>{const k=secKey(code,g),[d,sl]=k.split("-"),n=countSec(code,g)-(c.sec===g?1:0),full=n>=SEC_CAP,bz=busy.has(k);
+  return `<option value="${g}" ${full||bz?"disabled":""} ${c.sec===g?"selected":""}>مجموعة ${g} - ${DAYS[d]} ${SLOTS[sl]} - ${n}/${SEC_CAP}${full?" (مكتملة)":bz?" (متعارضة)":""}</option>`;}).join("");
+}
+function closeSectionModal(){$('section-modal').classList.add('hidden');secCode=null;}
+function saveSection(e){
+ e.preventDefault();
+ const st=studentsData.find(s=>s.id===activeStudentId),c=st&&st.courses.find(x=>x.code===secCode&&isPending(x));if(!c)return;
+ if(!regOpen)return showCustomMsg('التسجيل مغلق','لا يمكن تعديل السكشن بعد إغلاق باب التسجيل.','warning');
+ const g=parseInt($('sec-select').value,10);
+ if(![1,2,3].includes(g))return showCustomMsg('اختر المجموعة','اختر مجموعة السكشن أولاً.','warning');
+ const k=secKey(secCode,g);
+ if(slotKeys(secCode).includes(k)||st.courses.some(x=>isPending(x)&&x!==c&&slotKeys(x.code,secGroup(st,x)).includes(k)))return showCustomMsg('تعارض في المواعيد','هذه المجموعة تتعارض مع مواعيد أخرى في جدولك.','warning');
+ if(countSec(secCode,g)-(c.sec===g?1:0)>=SEC_CAP)return showCustomMsg('المجموعة مكتملة',`وصلت المجموعة ${g} إلى الحد الأقصى (${SEC_CAP} طالب). اختر مجموعة أخرى.`,'warning');
+ c.sec=g;const nm=c.name;saveStateToStorage();closeSectionModal();renderStudentPortal();
+ showCustomMsg('تم الحفظ',`تم تسجيلك في مجموعة ${g} للمقرر ${nm}.`,'success');
+}
+const MAX_FILE=1.5*1024*1024,OKEXT=['pdf','doc','docx','ppt','pptx','xls','xlsx','txt','png','jpg','jpeg','zip'];
+const fmtDate=()=>new Date().toLocaleDateString('en-GB');
+const newId=p=>p+Date.now()+Math.floor(Math.random()*1000);
+function readFileChecked(file,cb){
+ if(!file)return;
+ const ext=file.name.split('.').pop().toLowerCase();
+ if(!OKEXT.includes(ext))return showCustomMsg('نوع ملف غير مسموح','الأنواع المسموحة: PDF وWord وPowerPoint وExcel وTXT وصور وZIP.','warning');
+ if(file.size>MAX_FILE)return showCustomMsg('الملف كبير','الحد الأقصى لحجم الملف 1.5 ميجابايت.','warning');
+ const r=new FileReader();
+ r.onload=()=>cb({fileName:file.name,mime:file.type,size:file.size,data:r.result});
+ r.onerror=()=>showCustomMsg('خطأ','تعذر قراءة الملف.','warning');
+ r.readAsDataURL(file);
+}
+const FULL_MSG=['مساحة التخزين ممتلئة','لا توجد مساحة كافية في المتصفح لحفظ الملف. احذف ملفات قديمة أو استخدم ملفاً أصغر.'];
+function downloadFile(f){
+ fetch(f.data).then(r=>r.blob()).then(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);});
+}
+function canSee(m){
+ const u=currentUserSession;if(!u||!m)return false;
+ if(u.role==='doctor')return assignments[m.code]===u.id;
+ if(u.role==='ta')return taAssignments[m.code]===u.id;
+ if(u.role==='student'){const st=studentsData.find(s=>s.id===u.id);return !!st&&st.courses.some(c=>c.code===m.code&&isPending(c));}
+ return false;
+}
+function downloadMaterial(id){const m=materials.find(x=>x.id===id);if(canSee(m))downloadFile(m);}
+function downloadSubmission(id){
+ const x=submissions.find(y=>y.id===id),m=x&&materials.find(y=>y.id===x.sheetId),u=currentUserSession;
+ if(m&&u&&((u.role==='doctor'&&assignments[m.code]===u.id)||(u.role==='ta'&&taAssignments[m.code]===u.id)))downloadFile(x);
+}
+let dueOn=false;
+function setDue(on){dueOn=on;$('due-wrap').classList.toggle('hidden',!on);$('due-btn').innerText=on?'إزالة موعد التسليم':'إضافة موعد تسليم';if(!on){$('mat-due-date').value='';$('mat-due-time').value='';}}
+function toggleDue(){setDue(!dueOn);}
+function onMatTypeChange(){$('sheet-opts').classList.toggle('hidden',$('mat-type').value!=='sheet');}
+function docUploadMaterial(e){
+ e.preventDefault();const form=e.target,u=currentUserSession;
+ if(!u||u.role!=='doctor')return;
+ const code=$('mat-course').value,type=$('mat-type').value==='sheet'?'sheet':'book',title=$('mat-title').value.trim();
+ let due=null,max=10,allowLate=false;
+ if(!code||assignments[code]!==u.id)return showCustomMsg('غير مصرّح','يمكنك الرفع للمواد المعيّنة لك فقط.','warning');
+ if(!title)return;
+ if(type==='sheet'){
+  if(dueOn){
+   const dd=$('mat-due-date').value,tm=$('mat-due-time').value;
+   if(!dd||!tm)return showCustomMsg('موعد ناقص','حدد تاريخ ووقت التسليم، أو أزل الموعد.','warning');
+   due=new Date(dd+'T'+tm).getTime();
+   if(isNaN(due)||due<=Date.now())return showCustomMsg('موعد غير صحيح','اختر تاريخاً ووقتاً في المستقبل.','warning');
+  }
+  max=parseFloat($('mat-max').value);
+  if(!(max>0&&max<=1000))return showCustomMsg('درجة غير صحيحة','الدرجة العظمى يجب أن تكون رقماً أكبر من صفر.','warning');
+  allowLate=!!$('mat-late').checked;
+ }
+ readFileChecked($('mat-file').files[0],f=>{
+  const m=Object.assign({id:newId('m'),code,type,title,due,max,allowLate,by:u.id,date:fmtDate(),ts:Date.now()},f);
+  materials.push(m);
+  if(!saveStateToStorage()){materials.pop();return showCustomMsg(FULL_MSG[0],FULL_MSG[1],'warning');}
+  form.reset();setDue(false);onMatTypeChange();renderDoctorMaterials();showCustomMsg('تم الرفع',`تم رفع "${title}".`,'success');
+ });
+}
+function deleteMaterial(id){
+ const m=materials.find(x=>x.id===id),u=currentUserSession;
+ if(!m||!u||u.role!=='doctor'||assignments[m.code]!==u.id)return;
+ askConfirm('تأكيد الحذف',`هل تريد حذف "${m.title}"؟ سيتم حذف حلول الطلاب المرتبطة به.`,()=>{
+  materials=materials.filter(x=>x.id!==id);submissions=submissions.filter(x=>x.sheetId!==id);
+  saveStateToStorage();renderDoctorMaterials();
+ },true);
+}
+const fmtDT=t=>new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
+function leftTxt(ms){const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d} يوم و${h} ساعة`:h?`${h} ساعة و${mi} دقيقة`:`${mi} دقيقة`;}
+function sheetStats(m){
+ const enrolled=studentsData.filter(s=>s.courses.some(c=>c.code===m.code&&isPending(c)));
+ return{enrolled,n:enrolled.filter(s=>submissions.some(x=>x.sheetId===m.id&&x.studentId===s.id)).length};
+}
+function subState(m,sub){
+ const over=!!m.due&&Date.now()>m.due;
+ if(sub&&sub.grade!=null)return{can:false,why:'تم تصحيح حلك ولا يمكن استبداله.'};
+ if(!over)return{can:true,late:false};
+ if(!sub&&m.allowLate)return{can:true,late:true};
+ return{can:false,why:sub?'انتهى موعد التسليم ولا يمكن استبدال الحل بعده.':'انتهى موعد تسليم هذا الشيت.'};
+}
+function renderDoctorMaterials(){
+ const me=currentUserSession.id,mine=Object.keys(OFFICIAL_CS_COURSES).filter(c=>assignments[c]===me);
+ const sel=$('mat-course'),cur=sel.value;
+ sel.innerHTML=mine.map(c=>`<option value="${c}">${c} : ${OFFICIAL_CS_COURSES[c].name}</option>`).join("");
+ if(mine.includes(cur))sel.value=cur;
+ if(!mine.length)sel.innerHTML='<option value="">لا توجد مواد معيّنة لك</option>';
+ onMatTypeChange();
+ const ms=materials.filter(m=>assignments[m.code]===me);
+ $('doc-mat-tbody').innerHTML=ms.length?ms.map(m=>{const sheet=m.type==='sheet',st=sheet?sheetStats(m):null;
+  return `<tr class="hover:bg-slate-50"><td class="p-3 font-mono font-bold text-chi-700">${esc(m.code)}</td><td class="p-3 font-bold">${sheet?'شيت':'كتاب'}</td>
+  <td class="p-3"><div class="font-black">${esc(m.title)}</div><div class="text-[10px] text-slate-400">${esc(m.fileName)} • ${esc(m.date)}</div></td>
+  <td class="p-3">${sheet?(m.due?fmtDT(m.due)+(m.allowLate?' (المتأخر مسموح)':''):'بدون موعد'):'—'}</td>
+  <td class="p-3 font-bold">${sheet?`${st.n} / ${st.enrolled.length}`:'—'}</td>
+  <td class="p-3 text-center space-x-reverse space-x-2"><button data-id="${m.id}" onclick="downloadMaterial(this.dataset.id)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold">تحميل</button><button data-id="${m.id}" onclick="deleteMaterial(this.dataset.id)" class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-bold">حذف</button></td></tr>`;}).join(""):`<tr><td colspan="6" class="p-8 text-center text-slate-400 font-bold">لم ترفع أي ملفات بعد.</td></tr>`;
+ renderGrading();
+}
+function renderGrading(){
+ const me=currentUserSession.id,sheets=materials.filter(m=>m.type==='sheet'&&assignments[m.code]===me);
+ const sel=$('grade-sheet'),cur=sel.value;
+ sel.innerHTML=sheets.length?sheets.map(m=>`<option value="${m.id}">${esc(m.code)} : ${esc(m.title)}</option>`).join(""):'<option value="">لا توجد شيتات</option>';
+ if(sheets.some(m=>m.id===cur))sel.value=cur;
+ const m=sheets.find(x=>x.id===sel.value)||sheets[0];
+ if(!m){$('grade-summary').innerText='';$('doc-sub-tbody').innerHTML=`<tr><td colspan="7" class="p-8 text-center text-slate-400 font-bold">ارفع شيتاً أولاً.</td></tr>`;return;}
+ const{enrolled,n}=sheetStats(m),f=$('grade-filter').value||'all';
+ $('grade-summary').innerText=`سلّم ${n} من ${enrolled.length} طالب`;
+ const rows=enrolled.map(s=>({s,x:submissions.find(y=>y.sheetId===m.id&&y.studentId===s.id)})).filter(({x})=>f==='all'||(f==='submitted'&&x)||(f==='missing'&&!x)||(f==='ungraded'&&x&&x.grade==null));
+ $('doc-sub-tbody').innerHTML=rows.length?rows.map(({s,x})=>`<tr class="hover:bg-slate-50"><td class="p-3 font-mono font-bold">${esc(s.id)}</td><td class="p-3 font-black">${esc(s.name)}</td>
+  <td class="p-3 font-bold">${x?`<span class="${x.late?'text-amber-700':'text-emerald-700'}">${x.late?'سلّم متأخراً':'سلّم'}</span> • ${x.grade!=null?'تم التصحيح':'لم يُصحّح'}`:'<span class="text-rose-600">لم يسلّم</span>'}</td>
+  <td class="p-3">${x?`${esc(x.fileName)} <button data-id="${x.id}" onclick="downloadSubmission(this.dataset.id)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold">تحميل</button>`:'—'}</td>
+  <td class="p-3">${x?`<input type="number" class="g-in inp !w-20" min="0" max="${m.max}" step="0.5" value="${x.grade==null?'':x.grade}"> / ${m.max}`:'—'}</td>
+  <td class="p-3">${x?`<input class="n-in inp" maxlength="200" value="${esc(x.note||'')}">`:'—'}</td>
+  <td class="p-3 text-center">${x?`<button data-sid="${esc(s.id)}" onclick="saveGradeRow(this)" class="btn">حفظ</button>`:''}</td></tr>`).join(""):`<tr><td colspan="7" class="p-8 text-center text-slate-400 font-bold">لا يوجد طلاب في هذا التصنيف.</td></tr>`;
+}
+function saveGradeRow(btn){const tr=btn.closest('tr');saveGrade(btn.dataset.sid,tr.querySelector('.g-in').value,tr.querySelector('.n-in').value);}
+function saveGrade(sid,gv,note){
+ const u=currentUserSession,m=materials.find(x=>x.id===$('grade-sheet').value);
+ if(!u||u.role!=='doctor'||!m||m.type!=='sheet'||assignments[m.code]!==u.id)return showCustomMsg('غير مصرّح','يمكنك تصحيح شيتات موادك فقط.','warning');
+ const x=submissions.find(y=>y.sheetId===m.id&&y.studentId===sid);
+ if(!x)return showCustomMsg('لا يوجد حل','هذا الطالب لم يسلّم الشيت بعد.','warning');
+ let g=null;gv=String(gv).trim();
+ if(gv!==''){g=parseFloat(gv);if(!(g>=0&&g<=m.max))return showCustomMsg('درجة غير صحيحة',`الدرجة يجب أن تكون بين 0 و ${m.max}.`,'warning');}
+ const prev={grade:x.grade,note:x.note,gradedAt:x.gradedAt};
+ x.grade=g;x.note=String(note||'').trim().slice(0,200);x.gradedAt=g==null?null:fmtDate();
+ if(!saveStateToStorage()){Object.assign(x,prev);return showCustomMsg(FULL_MSG[0],FULL_MSG[1],'warning');}
+ renderGrading();showCustomMsg('تم الحفظ','تم حفظ التصحيح.','success');
+}
+let subTarget=null;
+function refreshStMat(){const st=studentsData.find(s=>s.id===activeStudentId);if(st)renderStudentMaterials(st);}
+function renderStudentMaterials(st){
+ const codes=[...new Set(st.courses.filter(isPending).map(c=>c.code))];
+ const cs=$('st-mat-course'),cur=cs.value||'all';
+ cs.innerHTML='<option value="all">كل المواد</option>'+codes.map(c=>`<option value="${c}">${c} : ${esc(OFFICIAL_CS_COURSES[c].name)}</option>`).join("");
+ cs.value=codes.includes(cur)?cur:'all';
+ const cv=cs.value,ty=$('st-mat-type').value||'all';
+ const ms=materials.filter(m=>codes.includes(m.code)&&(cv==='all'||m.code===cv)&&(ty==='all'||m.type===ty)).sort((a,b)=>(a.ts||0)-(b.ts||0));
+ $('st-mat-tbody').innerHTML=ms.length?ms.map(m=>{
+  const sheet=m.type==='sheet',sub=sheet?submissions.find(x=>x.sheetId===m.id&&x.studentId===st.id):null,ss=sheet?subState(m,sub):null;
+  let cell='—';
+  if(sheet){
+   const over=m.due&&Date.now()>m.due;
+   const dueTxt=m.due?(over?`<div class="text-rose-600 font-bold">انتهى الموعد (${fmtDT(m.due)})${m.allowLate?' - التسليم المتأخر مسموح':''}</div>`:`<div class="text-slate-600">الموعد: ${fmtDT(m.due)} — باقي ${leftTxt(m.due-Date.now())}</div>`):'';
+   const status=sub?`<div class="text-emerald-700 font-bold">تم الرفع${sub.late?' (متأخر)':''}: ${esc(sub.fileName)} (${esc(sub.date)})</div>${sub.grade!=null?`<div class="font-black text-chi-700">تم التصحيح: ${sub.grade} / ${m.max}</div>${sub.note?`<div class="text-slate-600">ملاحظة الدكتور: ${esc(sub.note)}</div>`:''}`:'<div class="text-amber-700 font-bold">لم يُصحّح بعد</div>'}`:'<div class="text-slate-400">لم يُرفع حل</div>';
+   const btn=ss.can?`<button data-id="${m.id}" onclick="pickSolution(this.dataset.id)" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-lg font-bold mt-1">${sub?'استبدال الحل':'رفع الحل'}</button>`:`<div class="text-[11px] text-slate-400 mt-1">التسليم مغلق</div>`;
+   cell=dueTxt+status+btn;
+  }
+  return `<tr class="hover:bg-slate-50"><td class="p-3 font-mono font-bold text-chi-700">${esc(m.code)}</td><td class="p-3 font-bold">${sheet?'شيت':'كتاب'}</td>
+  <td class="p-3"><div class="font-black">${esc(m.title)}</div></td><td class="p-3">${esc(doctorName(m.code)||'')}</td>
+  <td class="p-3"><button data-id="${m.id}" onclick="downloadMaterial(this.dataset.id)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-bold">تحميل</button></td><td class="p-3">${cell}</td></tr>`;
+ }).join(""):`<tr><td colspan="6" class="p-8 text-center text-slate-400 font-bold">لا توجد ملفات مطابقة.</td></tr>`;
+}
+function pickSolution(id){
+ const m=materials.find(x=>x.id===id),st=studentsData.find(s=>s.id===activeStudentId);
+ if(!m||!st||m.type!=='sheet'||!canSee(m))return;
+ const ss=subState(m,submissions.find(x=>x.sheetId===m.id&&x.studentId===st.id));
+ if(!ss.can)return showCustomMsg('التسليم مغلق',ss.why,'warning');
+ subTarget=id;const i=$('sub-file');i.value='';i.click();
+}
+function onSolutionChosen(inp){
+ const st=studentsData.find(s=>s.id===activeStudentId),m=materials.find(x=>x.id===subTarget);
+ if(!st||!m||!canSee(m))return;
+ readFileChecked(inp.files[0],f=>{
+  const old=submissions.find(x=>x.sheetId===m.id&&x.studentId===st.id),ss=subState(m,old);
+  if(!ss.can)return showCustomMsg('التسليم مغلق',ss.why,'warning');
+  const prev=old?Object.assign({},old):null;
+  if(old)Object.assign(old,f,{date:fmtDate(),ts:Date.now(),late:false});
+  else submissions.push(Object.assign({id:newId('s'),sheetId:m.id,studentId:st.id,date:fmtDate(),ts:Date.now(),late:!!ss.late},f));
+  if(!saveStateToStorage()){if(prev)Object.assign(old,prev);else submissions.pop();return showCustomMsg(FULL_MSG[0],FULL_MSG[1],'warning');}
+  renderStudentMaterials(st);showCustomMsg('تم رفع الحل',`تم رفع حلك للشيت "${m.title}"${ss.late?' (متأخر)':''}.`,'success');
+ });
+}
+function removeCourseFromStudent(id,code){
+ if(!regOpen)return showCustomMsg('التسجيل مغلق','لا يمكن حذف المقررات بعد إغلاق باب التسجيل.','warning');
+ const st=studentsData.find(s=>s.id===id);if(!st)return;
+ const i=st.courses.findIndex(c=>c.code===code&&isPending(c));if(i<0)return;
+ askConfirm('تأكيد الحذف',`هل تريد حذف المقرر ${st.courses[i].name} من سجلك وجدولك؟`,()=>{
+  const j=st.courses.findIndex(c=>c.code===code&&isPending(c));if(j<0)return;
+  const r=st.courses.splice(j,1)[0];
+  if(!st.courses.some(x=>x.code===code&&x.grade!=="F"))st.courses.forEach(x=>{if(x.code===code)x.retaken=false;});
+  saveStateToStorage();renderStudentPortal();showCustomMsg('تم الحذف',`تمت إزالة ${r.name} من السجل والجدول.`,'success');
+ },true);
+}
+
+function closeCourseDetails(){$('course-detail-modal').classList.add('hidden');}
+function openCourseDetails(code){
+ const info=OFFICIAL_CS_COURSES[code];if(!info)return;
+ const u=currentUserSession,isDoc=u&&u.role==='doctor',isTA=u&&u.role==='ta';
+ const x=sched[code],term=(TERMS.find(t=>t.key===info.term)||{}).label||'';
+ const enrolled=studentsData.filter(s=>myCourse(s,code)),cap=capFor(code);
+ let passed=0,failed=0;
+ studentsData.forEach(s=>s.courses.forEach(c=>{if(c.code===code&&!isPending(c)&&!(c.retaken&&s.courses.some(y=>y!==c&&y.code===code&&!isPending(y)))){if(c.grade==='F')failed++;else passed++;}}));
+ const sessions=attendance[code]||[],lecN=sessions.filter(z=>z.type==='lec').length,secN=sessions.filter(z=>z.type!=='lec').length;
+ const over=enrolled.filter(s=>{const a=attStats(code,s);return a.tot&&a.pct>=ATT_LIMIT;}).length;
+ const matN=materials.filter(m=>m.code===code).length;
+ const pre=(PREREQ[code]||[]).map(p=>`${p}${OFFICIAL_CS_COURSES[p]?' • '+OFFICIAL_CS_COURSES[p].name:''}`).join('، ')||'لا يوجد';
+ const box=(l,v)=>`<div class="p-3 bg-slate-50 border rounded-md"><div class="text-[10px] font-bold text-slate-400">${l}</div><div class="text-sm font-black">${v}</div></div>`;
+ $('cd-title').innerText=info.name;
+ $('cd-sub').innerText=`${code} • ${info.credits} ساعات معتمدة • ${info.level} • ${term}`;
+ let h=`<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+  ${box('المسجلون حالياً',`${enrolled.length} / ${cap}`)}
+  ${box('المقاعد المتبقية',Math.max(0,cap-enrolled.length))}
+  ${box('نجحوا سابقاً',passed)}
+  ${box('رسبوا سابقاً',failed)}
+  ${box('الدكتور المحاضر',esc(doctorName(code)||'غير معيّن'))}
+  ${box('المعيد (السكاشن)',hasSec(code)?esc(taName(code)||'غير معيّن'):'لا يوجد سكشن')}
+  ${box('ميعاد المحاضرة',x?`${DAYS[x.d]} ${SLOTS[x.s]}`:'—')}
+  ${box('المتطلب السابق',esc(pre))}
+  ${box('جلسات المحاضرات',lecN)}
+  ${box('جلسات السكاشن',hasSec(code)?secN:'—')}
+  ${box(`تجاوزوا حد الغياب (${ATT_LIMIT}%)`,over)}
+  ${box('الكتب والشيتات',matN)}
+ </div>`;
+ if(hasSec(code)&&x&&x.secs){
+  h+=`<div><h4 class="font-black text-sm mb-2">مجموعات السكشن</h4><div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${x.secs.map((q,i)=>`<div class="p-3 bg-amber-50 border border-amber-200 rounded-md"><div class="font-black text-amber-800 text-sm">مجموعة ${i+1}</div><div class="text-[11px] font-bold text-amber-700">${DAYS[q.d]} ${SLOTS[q.s]}</div><div class="text-[11px] font-bold text-slate-600 mt-1">${countSec(code,i+1)} / ${SEC_CAP} طالب</div></div>`).join('')}</div></div>`;
+ }
+ h+=`<div><h4 class="font-black text-sm mb-2">الطلاب المسجلون (${enrolled.length})</h4><div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-2">الرقم الجامعي</th><th class="p-2">الطالب</th>${hasSec(code)?'<th class="p-2">السكشن</th>':''}<th class="p-2">نسبة الغياب</th></tr></thead><tbody class="divide-y">${
+  enrolled.length?enrolled.map(s=>{const c=myCourse(s,code),a=attStats(code,s);return `<tr><td class="p-2 font-mono font-bold">${esc(s.id)}</td><td class="p-2 font-black">${esc(s.name)}</td>${hasSec(code)?`<td class="p-2 font-bold">${secGroup(s,c)?'مجموعة '+secGroup(s,c):'لم يحدد'}</td>`:''}<td class="p-2 font-black ${a.tot?pctCls(a.pct):'text-slate-400'}">${a.tot?a.pct+'%':'—'}</td></tr>`;}).join(''):`<tr><td colspan="4" class="p-6 text-center text-slate-400 font-bold">لا يوجد طلاب مسجلون في هذه المادة.</td></tr>`
+ }</tbody></table></div></div>`;
+ if(isDoc)h+=`<button type="button" onclick="docCourseFilter='${code}';closeCourseDetails();renderDoctorPortal()" class="btn">عرض طلاب هذه المادة في الجدول</button>`;
+ else if(isTA)h+=`<button type="button" onclick="taCourseFilter='${code}';closeCourseDetails();renderTAPortal()" class="btn">عرض طلاب هذه المادة في الجدول</button>`;
+ $('course-detail-body').innerHTML=h;
+ $('course-detail-modal').classList.remove('hidden');
+}
+let docCourseFilter="all";
+function renderDoctorSchedule(){
+ const me=currentUserSession.id,cells={};
+ Object.keys(OFFICIAL_CS_COURSES).filter(c=>assignments[c]===me).forEach(code=>{
+  const x=sched[code],info=OFFICIAL_CS_COURSES[code];if(!x)return;
+  const n=countEnrolled(code);
+  const add=(sec,d,s)=>{(cells[d+"-"+s]=cells[d+"-"+s]||[]).push({info,code,sec,n});};
+  add(false,x.d,x.s);
+ });
+ $('doc-schedule-thead').innerHTML=`<tr class="bg-chi-700 text-white font-bold"><th class="p-3 border border-chi-800">الوقت / اليوم</th>${DAYS.map(d=>`<th class="p-3 border border-chi-800">${d}</th>`).join("")}</tr>`;
+ $('doc-schedule-tbody').innerHTML=SLOTS.map((lbl,s)=>`<tr><td class="p-3 border bg-slate-50 font-black whitespace-nowrap">${lbl}</td>${DAYS.map((_,d)=>{
+  const items=cells[d+"-"+s]||[];
+  if(!items.length)return `<td class="p-2 border text-slate-300">—</td>`;
+  return `<td class="p-2 border align-top">${items.map(it=>it.sec
+   ?`<div class="mb-1 p-1.5 rounded bg-amber-50 border border-amber-200"><div class="font-black text-amber-800">${it.info.name}</div><div class="text-[10px] font-mono text-amber-700">${it.code}</div><div class="text-[10px] font-bold text-amber-700">سكشن • ${it.n} طالب</div></div>`
+   :`<div class="mb-1 p-1.5 rounded bg-chi-50 border border-chi-200"><div class="font-black text-chi-800">${it.info.name}</div><div class="text-[10px] font-mono text-chi-700">${it.code}</div><div class="text-[10px] font-bold text-slate-500">محاضرة • ${it.n} طالب</div></div>`
+  ).join("")}</td>`;
+ }).join("")}</tr>`).join("");
+}
+function printDoctorSchedule(){
+ if(!currentUserSession||currentUserSession.role!=="doctor")return;
+ const me=currentUserSession.id,items=[];
+ Object.keys(OFFICIAL_CS_COURSES).filter(c=>assignments[c]===me).forEach(code=>{
+  const x=sched[code],info=OFFICIAL_CS_COURSES[code];if(!x)return;
+  const n=countEnrolled(code);
+  items.push({code,info,sec:false,d:x.d,s:x.s,n});
+ });
+ if(!items.length)return showCustomMsg('لا يوجد جدول','لم يتم تعيين مواد لك بعد.','warning');
+ const head=`<tr><th>الوقت / اليوم</th>${DAYS.map(d=>`<th>${d}</th>`).join("")}</tr>`;
+ const body=SLOTS.map((lbl,s)=>`<tr><td><b>${lbl}</b></td>${DAYS.map((_,d)=>{
+  const its=items.filter(x=>x.d===d&&x.s===s);
+  if(!its.length)return `<td style="text-align:center">—</td>`;
+  return `<td style="text-align:center">${its.map(it=>`<b>${esc(it.info.name)}</b><br>${esc(it.code)}<br>${it.sec?'سكشن':'محاضرة'} • ${it.n} طالب`).join("<hr>")}</td>`;
+ }).join("")}</tr>`).join("");
+ $('print-area').innerHTML=`<h2 style="text-align:center">معهد القاهرة العالي للهندسة وعلوم الحاسب والإدارة</h2><h3 style="text-align:center">الجدول الأسبوعي للمحاضرات</h3><p>عضو هيئة التدريس: ${esc(currentUserSession.username)}</p><table>${head}${body}</table>`;
+ window.print();
+}
+
+let taCourseFilter="all";
+function renderTASchedule(){
+ const me=currentUserSession.id,cells={};
+ Object.keys(OFFICIAL_CS_COURSES).filter(c=>hasSec(c)&&taAssignments[c]===me).forEach(code=>{
+  const x=sched[code],info=OFFICIAL_CS_COURSES[code];if(!x||!x.secs)return;
+  x.secs.forEach((sec,i)=>{
+   const g=i+1,n=countSec(code,g);
+   (cells[sec.d+"-"+sec.s]=cells[sec.d+"-"+sec.s]||[]).push({info,code,g,n});
+  });
+ });
+ $('ta-schedule-thead').innerHTML=`<tr class="bg-chi-700 text-white font-bold"><th class="p-3 border border-chi-800">الوقت / اليوم</th>${DAYS.map(d=>`<th class="p-3 border border-chi-800">${d}</th>`).join("")}</tr>`;
+ $('ta-schedule-tbody').innerHTML=SLOTS.map((lbl,s)=>`<tr><td class="p-3 border bg-slate-50 font-black whitespace-nowrap">${lbl}</td>${DAYS.map((_,d)=>{
+  const items=cells[d+"-"+s]||[];
+  if(!items.length)return `<td class="p-2 border text-slate-300">—</td>`;
+  return `<td class="p-2 border align-top">${items.map(it=>
+   `<div class="mb-1 p-1.5 rounded bg-amber-50 border border-amber-200"><div class="font-black text-amber-800">${it.info.name}</div><div class="text-[10px] font-mono text-amber-700">${it.code}</div><div class="text-[10px] font-bold text-amber-700">سكشن • مجموعة ${it.g} (${it.n} طالب)</div></div>`
+  ).join("")}</td>`;
+ }).join("")}</tr>`).join("");
+}
+function printTASchedule(){
+ if(!currentUserSession||currentUserSession.role!=="ta")return;
+ const me=currentUserSession.id,items=[];
+ Object.keys(OFFICIAL_CS_COURSES).filter(c=>hasSec(c)&&taAssignments[c]===me).forEach(code=>{
+  const x=sched[code],info=OFFICIAL_CS_COURSES[code];if(!x||!x.secs)return;
+  x.secs.forEach((sec,i)=>{
+   const g=i+1,n=countSec(code,g);
+   items.push({code,info,g,d:sec.d,s:sec.s,n});
+  });
+ });
+ if(!items.length)return showCustomMsg('لا يوجد جدول','لم يتم تعيين مواد/سكاشن لك بعد.','warning');
+ const head=`<tr><th>الوقت / اليوم</th>${DAYS.map(d=>`<th>${d}</th>`).join("")}</tr>`;
+ const body=SLOTS.map((lbl,s)=>`<tr><td><b>${lbl}</b></td>${DAYS.map((_,d)=>{
+  const its=items.filter(x=>x.d===d&&x.s===s);
+  if(!its.length)return `<td style="text-align:center">—</td>`;
+  return `<td style="text-align:center">${its.map(it=>`<b>${esc(it.info.name)}</b><br>${esc(it.code)}<br>سكشن (مجموعة ${it.g}) • ${it.n} طالب`).join("<hr>")}</td>`;
+ }).join("")}</tr>`).join("");
+ $('print-area').innerHTML=`<h2 style="text-align:center">معهد القاهرة العالي للهندسة وعلوم الحاسب والإدارة</h2><h3 style="text-align:center">الجدول الأسبوعي للسكاشن</h3><p>المعيد: ${esc(currentUserSession.username)}</p><table>${head}${body}</table>`;
+ window.print();
+}
+function renderTAPortal(){
+ const me=currentUserSession.id,mine=Object.keys(OFFICIAL_CS_COURSES).filter(c=>hasSec(c)&&taAssignments[c]===me);
+ if(taCourseFilter!=="all"&&!mine.includes(taCourseFilter))taCourseFilter="all";
+ $('ta-course-filter').innerHTML='<option value="all">كل المواد المعينة لي</option>'+mine.map(c=>`<option value="${c}" ${taCourseFilter===c?"selected":""}>${c} : ${OFFICIAL_CS_COURSES[c].name}</option>`).join("");
+ $('ta-courses-summary').innerHTML=mine.length?mine.map(c=>`<button type="button" onclick="openCourseDetails('${c}')" title="عرض تفاصيل المادة" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-md text-xs font-bold text-amber-800 cursor-pointer">${c} • ${OFFICIAL_CS_COURSES[c].name} • السكاشن (${countEnrolled(c)} طالب)</button>`).join(""):'<span class="text-xs font-bold text-slate-400">لم يتم تعيين مواد سكاشن لك بعد. يرجى التواصل مع الإدارة.</span>';
+ const rows=[];
+ studentsData.forEach(s=>s.courses.forEach(c=>{if(hasSec(c.code)&&taAssignments[c.code]===me&&(taCourseFilter==="all"||taCourseFilter===c.code)&&isPending(c))rows.push({s,c});}));
+ $('ta-students-tbody').innerHTML=rows.length?rows.map(({s,c})=>`<tr class="hover:bg-slate-50">
+  <td class="p-3 font-mono font-bold">${esc(s.id)}</td><td class="p-3 font-black">${esc(s.name)}</td>
+  <td class="p-3"><span class="font-mono font-black text-chi-700">${c.code}</span> ${c.name}</td>
+  <td class="p-3 font-bold">${c.sec?`مجموعة ${c.sec}`:`لم يحدد سكشن`}</td></tr>`).join(""):`<tr><td colspan="4" class="p-8 text-center text-slate-400 font-bold">لا يوجد طلاب مسجلون في سكاشن موادك.</td></tr>`;
+ renderTASchedule();
+}
+
+function renderDoctorCapacity(){
+ const me=currentUserSession.id,mine=Object.keys(OFFICIAL_CS_COURSES).filter(c=>assignments[c]===me);
+ $('doc-capacity-tbody').innerHTML=mine.length?mine.map(c=>{const n=countEnrolled(c),cap=capFor(c);
+  return `<tr class="hover:bg-slate-50"><td class="p-3 font-mono font-bold text-chi-700">${c}</td><td class="p-3 font-bold">${OFFICIAL_CS_COURSES[c].name}</td>
+  <td class="p-3 font-bold ${n>=cap?"text-rose-600":""}">${n} ${n>=cap?"(مكتملة)":""}</td>
+  <td class="p-3"><input id="cap-${c}" type="number" min="1" value="${cap}" class="inp !w-28"></td>
+  <td class="p-3 text-center"><button onclick="saveCourseCapacity('${c}')" class="btn">حفظ</button></td></tr>`;}).join(""):`<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">لم يتم تعيين مواد لك بعد.</td></tr>`;
+}
+function saveCourseCapacity(code){
+ if(!currentUserSession||currentUserSession.role!=="doctor"||assignments[code]!==currentUserSession.id)
+  return showCustomMsg('غير مصرّح','يمكنك تحديد عدد الطلاب للمواد المعيّنة لك فقط.','warning');
+ const v=parseInt($('cap-'+code).value,10),n=countEnrolled(code);
+ if(!Number.isInteger(v)||v<1)return showCustomMsg('قيمة غير صحيحة','أدخل رقماً صحيحاً أكبر من صفر.','warning');
+ if(v<n)return showCustomMsg('العدد أقل من المسجلين',`يوجد ${n} طالب مسجلين بالفعل في المادة، فلا يمكن تحديد حد أقل من هذا العدد.`,'warning');
+ askConfirm('تأكيد تحديد العدد',`هل تريد تحديد أقصى عدد طلاب في ${OFFICIAL_CS_COURSES[code].name} (${code}) بـ ${v} طالب؟`,()=>{
+  capacities[code]=v;
+  saveStateToStorage();renderDoctorPortal();showCustomMsg('تم الحفظ',`أصبح الحد الأقصى للمادة ${v} طالب.`,'success');
+ });
+}
+function renderDoctorPortal(){
+ const me=currentUserSession.id,mine=Object.keys(OFFICIAL_CS_COURSES).filter(c=>assignments[c]===me);
+ if(docCourseFilter!=="all"&&!mine.includes(docCourseFilter))docCourseFilter="all";
+ $('doc-course-filter').innerHTML='<option value="all">كل موادي</option>'+mine.map(c=>`<option value="${c}" ${docCourseFilter===c?"selected":""}>${c} : ${OFFICIAL_CS_COURSES[c].name}</option>`).join("");
+ $('doc-courses-summary').innerHTML=mine.length?mine.map(c=>`<button type="button" onclick="openCourseDetails('${c}')" title="عرض تفاصيل المادة" class="px-3 py-1.5 bg-chi-50 hover:bg-chi-100 border border-chi-200 rounded-md text-xs font-bold text-chi-800 cursor-pointer">${c} • ${OFFICIAL_CS_COURSES[c].name} • ${countEnrolled(c)} طالب</button>`).join(""):'<span class="text-xs font-bold text-slate-400">لم يتم تعيين مواد لك بعد. يرجى التواصل مع الإدارة.</span>';
+ const grades=Object.keys(GRADE_POINTS_MAP),rows=[];
+ studentsData.forEach(s=>s.courses.forEach(c=>{if(assignments[c.code]===me&&(docCourseFilter==="all"||docCourseFilter===c.code))rows.push({s,c});}));
+ $('doc-students-tbody').innerHTML=rows.length?rows.map(({s,c})=>`<tr class="hover:bg-slate-50">
+  <td class="p-3 font-mono font-bold">${esc(s.id)}</td><td class="p-3 font-black">${esc(s.name)}</td>
+  <td class="p-3"><span class="font-mono font-black text-chi-700">${c.code}</span> ${c.name}</td>
+  
+  <td class="p-3"><select data-id="${esc(s.id)}" onchange="updateStudentCourseGrade(this.dataset.id,${s.courses.indexOf(c)},this.value)" class="px-3 py-2 bg-white border rounded-md text-xs font-black">${grades.map(g=>`<option value="${g}" ${c.grade===g?"selected":""}>${g==="-"?"قيد الدراسة (-)":g}</option>`).join("")}</select></td></tr>`).join(""):`<tr><td colspan="4" class="p-8 text-center text-slate-400 font-bold">لا يوجد طلاب مسجلون في موادك.</td></tr>`;
+ renderDoctorCapacity();
+ renderDoctorSchedule();renderDoctorMaterials();
+}
+function updateStudentCourseGrade(id,idx,g){
+ const st=studentsData.find(s=>s.id===id),c=st&&st.courses[idx];if(!c)return;
+ if(!currentUserSession||currentUserSession.role!=="doctor"||assignments[c.code]!==currentUserSession.id)
+  return showCustomMsg('غير مصرّح','يمكنك تعديل درجات المواد المعيّنة لك فقط.','warning');
+ c.grade=g;c.points=GRADE_POINTS_MAP[g]||0;autoPromote(st);saveStateToStorage();
+}
+
+function renderAdminSummary(){
+ const total=Object.keys(OFFICIAL_CS_COURSES).length,un=Object.keys(OFFICIAL_CS_COURSES).filter(c=>!doctorName(c)).length;
+ $('ad-stat-its').innerText=itAccounts.length;
+ $('ad-stat-doctors').innerText=doctorsData.length;
+ $('ad-stat-tas').innerText=tasData.length;
+ $('ad-stat-assigned').innerText=total-un;$('ad-stat-unassigned').innerText=un;
+
+ $('ad-its-tbody').innerHTML=itAccounts.map(it=>`<tr class="hover:bg-slate-50"><td class="p-3 font-mono font-bold">${esc(it.id)}</td><td class="p-3 font-black">${esc(it.name)}</td>
+  <td class="p-3 text-center space-x-reverse space-x-2">
+   <button data-id="${esc(it.id)}" onclick="adminResetITPassword(this.dataset.id)" class="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg font-bold">إعادة تعيين كلمة المرور</button>
+   ${itAccounts.length>1?`<button data-id="${esc(it.id)}" onclick="adminDeleteIT(this.dataset.id)" class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-bold">حذف</button>`:''}</td></tr>`).join("");
+
+ $('ad-doctors-tbody').innerHTML=doctorsData.map(d=>`<tr class="hover:bg-slate-50"><td class="p-3 font-mono font-bold">${esc(d.id)}</td><td class="p-3 font-black">${esc(d.name)}</td>
+  <td class="p-3 font-bold">${Object.values(assignments).filter(x=>x===d.id).length}</td>
+  <td class="p-3 text-center space-x-reverse space-x-2">
+   <button data-id="${esc(d.id)}" onclick="adminResetDoctorPassword(this.dataset.id)" class="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg font-bold">إعادة تعيين كلمة المرور</button>
+   <button data-id="${esc(d.id)}" onclick="adminDeleteDoctor(this.dataset.id)" class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-bold">حذف</button></td></tr>`).join("");
+
+ $('ad-tas-tbody').innerHTML=tasData.map(t=>`<tr class="hover:bg-slate-50"><td class="p-3 font-mono font-bold">${esc(t.id)}</td><td class="p-3 font-black">${esc(t.name)}</td>
+  <td class="p-3 font-bold">${Object.values(taAssignments).filter(x=>x===t.id).length}</td>
+  <td class="p-3 text-center space-x-reverse space-x-2">
+   <button data-id="${esc(t.id)}" onclick="adminResetTAPassword(this.dataset.id)" class="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg font-bold">إعادة تعيين كلمة المرور</button>
+   <button data-id="${esc(t.id)}" onclick="adminDeleteTA(this.dataset.id)" class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-bold">حذف</button></td></tr>`).join("");
+}
+function renderAdminPortal(){const aq=($('ad-search').value||"").trim().toLowerCase();
+ renderAdminSummary();renderAdminAnnouncements();renderAdminExtra();
+ const docOpts=sel=>'<option value="">— غير معيّن —</option>'+doctorsData.map(d=>`<option value="${esc(d.id)}" ${sel===d.id?"selected":""}>${esc(d.name)}</option>`).join("");
+ const taOpts=sel=>'<option value="">— غير معيّن —</option>'+tasData.map(t=>`<option value="${esc(t.id)}" ${sel===t.id?"selected":""}>${esc(t.name)}</option>`).join("");
+ $('ad-courses-tbody').innerHTML=Object.entries(OFFICIAL_CS_COURSES).filter(([code,i])=>!aq||(code+" "+i.name).toLowerCase().includes(aq)).map(([code,i])=>`<tr class="hover:bg-slate-50">
+  <td class="p-3 font-mono font-bold text-chi-700">${code}</td><td class="p-3 font-bold">${i.name}</td>
+  <td class="p-3"><select onchange="adminAssign('${code}',this.value)" class="px-3 py-2 bg-white border rounded-md text-xs font-bold">${docOpts(assignments[code])}</select></td>
+  <td class="p-3">${hasSec(code)?`<select onchange="adminAssignTA('${code}',this.value)" class="px-3 py-2 bg-white border rounded-md text-xs font-bold">${taOpts(taAssignments[code])}</select>`:'<span class="text-slate-400 font-bold">— لا يوجد سكشن —</span>'}</td></tr>`).join("");
+}
+let adLv=0;
+const AD_LV_LBL=["سنة أولى","سنة تانية","سنة تالتة","سنة رابعة"];
+function renderAdminExtra(){
+ const tabs=$('ad-lv-tabs'),body=$('ad-lv-body');if(!tabs||!body)return;
+ const lv=LEVEL_NAMES[adLv],open=levelExtra[lv]||[];
+ const sc=body.querySelector('.ad-lv-scroll'),top=sc?sc.scrollTop:0;
+ tabs.innerHTML=LEVEL_NAMES.map((n,i)=>`<button onclick="adLvPick(${i})" class="px-4 py-2 rounded-md border text-xs font-bold ${i===adLv?'bg-chi-700 text-white border-chi-700':'bg-white text-slate-700 hover:bg-slate-50'}">طلاب ${AD_LV_LBL[i]} <span class="font-normal opacity-80">(${studentsData.filter(s=>s.level===n).length} طالب • ${(levelExtra[n]||[]).length} مادة مفتوحة)</span></button>`).join("");
+ let rows="";
+ TERMS.forEach(t=>{
+  const list=Object.entries(OFFICIAL_CS_COURSES).filter(([,i])=>i.term===t.key);
+  rows+=`<tr class="bg-slate-100"><td colspan="5" class="p-2 font-black text-slate-600">${esc(t.label)} • ${esc(t.level)}</td></tr>`+list.map(([code,i])=>{const on=open.includes(code);
+   return `<tr class="hover:bg-slate-50"><td class="p-3 font-mono font-bold text-chi-700">${code}</td><td class="p-3 font-bold">${esc(i.name)}</td><td class="p-3 font-bold">${i.credits} س</td>
+   <td class="p-3 font-bold">${on?'<span class="text-emerald-700">مفتوحة</span>':'<span class="text-slate-400">عادية</span>'}</td>
+   <td class="p-3"><button onclick="adLvToggle('${code}')" class="px-3 py-1.5 rounded-md border text-[11px] font-bold ${on?'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100':'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">${on?'إغلاق':'فتح للسنة'}</button></td></tr>`;}).join("");
+ });
+ body.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2"><div class="text-xs font-bold text-slate-600">المواد المفتوحة لـ <span class="font-black text-chi-700">طلاب ${AD_LV_LBL[adLv]}</span>: ${open.length}</div>
+  ${open.length?'<button onclick="adLvClear()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-md font-bold text-xs">إغلاق كل المواد المفتوحة</button>':''}</div>
+  <div class="ad-lv-scroll overflow-auto max-h-[28rem] custom-scrollbar"><table class="w-full text-right text-xs"><thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">الكود</th><th class="p-3">المقرر</th><th class="p-3">الساعات</th><th class="p-3">الحالة</th><th class="p-3">إجراء</th></tr></thead><tbody class="divide-y">${rows}</tbody></table></div>`;
+ const sc2=body.querySelector('.ad-lv-scroll');if(sc2)sc2.scrollTop=top;
+}
+function adLvPick(i){adLv=i;renderAdminExtra();}
+function adLvToggle(code){
+ if(!OFFICIAL_CS_COURSES[code])return;
+ const lv=LEVEL_NAMES[adLv],a=levelExtra[lv]||[];
+ levelExtra[lv]=a.includes(code)?a.filter(x=>x!==code):[...a,code];
+ saveStateToStorage();renderAdminExtra();
+}
+function adLvClear(){
+ const lv=LEVEL_NAMES[adLv];
+ askConfirm('إغلاق المواد المفتوحة',`هل تريد إغلاق كل المواد المفتوحة لطلاب ${AD_LV_LBL[adLv]}؟`,()=>{levelExtra[lv]=[];saveStateToStorage();renderAdminExtra();},true);
+}
+function adminAssign(code,docId){
+ if(docId)assignments[code]=docId;else delete assignments[code];
+ syncPendingDoctorNames(code);buildSched();saveStateToStorage();renderAdminSummary();
+}
+function adminAssignTA(code,taId){
+ if(taId&&hasSec(code)){
+  const n=Object.keys(OFFICIAL_CS_COURSES).filter(c=>hasSec(c)&&c!==code&&taAssignments[c]===taId).length+1;
+  if(n*SEC_GROUPS>DAYS.length*SLOTS.length){renderAdminPortal();return showCustomMsg('عدد سكاشن كبير','لا يمكن تعيين هذه المادة لهذا المعيد: عدد سكاشنه سيتجاوز عدد المواعيد المتاحة في الأسبوع.','warning');}
+ }
+ if(taId)taAssignments[code]=taId;else delete taAssignments[code];
+ buildSched();saveStateToStorage();renderAdminSummary();
+}
+function adminAddIT(e){
+ e.preventDefault();const form=e.target;
+ const id=$('ad-new-it-id').value.trim(),name=$('ad-new-it-name').value.trim(),password=$('ad-new-it-pass').value.trim();
+ if(!/^[A-Za-z0-9._-]{2,30}$/.test(id))return showCustomMsg('اسم مستخدم غير صالح','اسم المستخدم يجب أن يتكون من حروف وأرقام إنجليزية ورموز صالحة.','warning');
+ if(!validName(name))return showCustomMsg('اسم غير صالح','اسم مسؤول الـ IT يجب أن يحتوي على حروف فقط بدون أرقام أو رموز.','warning');
+ if(itAccounts.some(it=>it.id===id))return showCustomMsg('اسم مستخدم مكرر','اسم المستخدم موجود بالفعل.','warning');
+ askConfirm('تأكيد إضافة مسؤول IT',`هل تريد إضافة ${name} (${id}) كمسؤول IT؟`,()=>{
+  itAccounts.push({id,name,password});saveStateToStorage();form.reset();renderAdminPortal();
+  showCustomMsg('تمت الإضافة',`تم إنشاء حساب الـ IT لـ ${name}.`,'success');
+ });
+}
+function adminAddDoctor(e){
+ e.preventDefault();const form=e.target;
+ const id=$('ad-new-id').value.trim(),name=$('ad-new-name').value.trim(),password=$('ad-new-pass').value.trim();
+ if(!/^doc\.[A-Za-z0-9_-]{1,26}$/.test(id))return showCustomMsg('اسم مستخدم غير صالح','يجب أن يبدأ اسم المستخدم بـ doc. مثل doc.omar (حروف إنجليزية وأرقام فقط).','warning');
+ if(!validName(name))return showCustomMsg('اسم غير صالح','اسم الدكتور يجب أن يحتوي على حروف فقط بدون أرقام أو رموز.','warning');
+ if(doctorsData.some(d=>d.id===id))return showCustomMsg('اسم مستخدم مكرر','اسم المستخدم موجود بالفعل.','warning');
+ askConfirm('تأكيد إضافة دكتور',`هل تريد إضافة ${name} (${id}) كدكتور؟`,()=>{
+  doctorsData.push({id,name,password});saveStateToStorage();form.reset();renderAdminPortal();
+  showCustomMsg('تمت الإضافة',`تم إنشاء حساب ${name}. وزّع له المواد من الجدول بالأسفل.`,'success');
+ });
+}
+function adminAddTA(e){
+ e.preventDefault();const form=e.target;
+ const id=$('ad-new-ta-id').value.trim(),name=$('ad-new-ta-name').value.trim(),password=$('ad-new-ta-pass').value.trim();
+ if(!/^eng\.[A-Za-z0-9_-]{1,26}$/.test(id))return showCustomMsg('اسم مستخدم غير صالح','يجب أن يبدأ اسم المستخدم للمعيد بـ eng. مثل eng.omar (حروف إنجليزية وأرقام فقط).','warning');
+ if(!validName(name))return showCustomMsg('اسم غير صالح','اسم المعيد يجب أن يحتوي على حروف فقط بدون أرقام أو رموز.','warning');
+ if(tasData.some(t=>t.id===id))return showCustomMsg('اسم مستخدم مكرر','اسم المستخدم للمعيد موجود بالفعل.','warning');
+ askConfirm('تأكيد إضافة معيد',`هل تريد إضافة ${name} (${id}) كمعيد؟`,()=>{
+  tasData.push({id,name,password});saveStateToStorage();form.reset();renderAdminPortal();
+  showCustomMsg('تمت الإضافة',`تم إنشاء حساب ${name}. وزّع له السكاشن من الجدول بالأسفل.`,'success');
+ });
+}
+function adminResetITPassword(id){openPwModal('it',id);}
+function adminResetDoctorPassword(id){openPwModal('doctor',id);}
+function adminResetTAPassword(id){openPwModal('ta',id);}
+function adminDeleteIT(id){
+ if(itAccounts.length<=1)return showCustomMsg('لا يمكن الحذف','يجب أن يبقى حساب IT واحد على الأقل في النظام.','warning');
+ const it=itAccounts.find(x=>x.id===id);if(!it)return;
+ askConfirm('تأكيد حذف مسؤول IT',`هل تريد حذف ${it.name} (${it.id})؟`,()=>{
+  itAccounts=itAccounts.filter(x=>x.id!==id);saveStateToStorage();renderAdminPortal();
+  showCustomMsg('تم الحذف',`تم حذف حساب الـ IT بنجاح.`,'success');
+ },true,it.name);
+}
+function adminDeleteDoctor(id){
+ const d=doctorsData.find(x=>x.id===id);if(!d)return;
+ const n=Object.keys(assignments).filter(c=>assignments[c]===id).length;
+ askConfirm('تأكيد حذف دكتور',`هل تريد حذف ${d.name}؟ سيصبح لديه ${n} مادة بدون دكتور.`,()=>{
+  const codes=Object.keys(assignments).filter(c=>assignments[c]===id);
+  doctorsData=doctorsData.filter(x=>x.id!==id);codes.forEach(c=>delete assignments[c]);codes.forEach(syncPendingDoctorNames);buildSched();
+  saveStateToStorage();renderAdminPortal();showCustomMsg('تم الحذف',`حُذف ${d.name} وأصبحت ${codes.length} مادة بدون دكتور.`,'success');
+ },true,d.name);
+}
+function adminDeleteTA(id){
+ const t=tasData.find(x=>x.id===id);if(!t)return;
+ const n=Object.keys(taAssignments).filter(c=>taAssignments[c]===id).length;
+ askConfirm('تأكيد حذف معيد',`هل تريد حذف المعيد ${t.name}؟`,()=>{
+  const codes=Object.keys(taAssignments).filter(c=>taAssignments[c]===id);
+  tasData=tasData.filter(x=>x.id!==id);codes.forEach(c=>delete taAssignments[c]);buildSched();
+  saveStateToStorage();renderAdminPortal();showCustomMsg('تم الحذف',`حُذف ${t.name} وأصبحت ${codes.length} مادة بدون معيد.`,'success');
+ },true,t.name);
+}
+
+let pwTarget=null;
+function openPwModal(type,id){
+ const u=(type==='student'?studentsData:type==='ta'?tasData:type==='doctor'?doctorsData:itAccounts).find(x=>x.id===id);if(!u)return;
+ pwTarget={type,id};$('pw-target-name').innerText=`${u.name} (${u.id})`;
+ $('pw-new').value="";$('pw-error').classList.add('hidden');$('pw-modal').classList.remove('hidden');
+ setTimeout(()=>$('pw-new').focus(),50);
+}
+const closePwModal=()=>{$('pw-modal').classList.add('hidden');pwTarget=null;};
+function savePassword(e){
+ e.preventDefault();
+ const v=$('pw-new').value.trim();
+ if(v.length<3){$('pw-error').classList.remove('hidden');return;}
+ const t=pwTarget,isStudent=t.type==='student',isTA=t.type==='ta',isIT=t.type==='it';
+ const u=(isStudent?studentsData:isTA?tasData:isIT?itAccounts:doctorsData).find(x=>x.id===t.id);if(!u)return;
+ askConfirm('تأكيد تغيير كلمة المرور',`هل تريد تغيير كلمة مرور ${u.name} (${u.id}) إلى الكلمة الجديدة؟`,()=>{
+  u.password=v;saveStateToStorage();closePwModal();
+  if(isStudent)renderITPortal();else renderAdminPortal();
+  showCustomMsg('تم',`تم تغيير كلمة مرور ${u.name} بنجاح.`,'success');
+ });
+}
+
+function onITLevelChange(){
+ const lvl=$('it-new-level').value,box=$('it-prev-grades-box'),list=$('it-prev-courses-list');
+ const doneTerms=lvl==="المستوى الثاني"?2:lvl==="المستوى الثالث"?4:0;
+ if(doneTerms===0){box.classList.add('hidden');list.innerHTML='';return;}
+ box.classList.remove('hidden');
+ const grades=Object.keys(GRADE_POINTS_MAP).filter(g=>g!=="-");
+ let html="";
+ RAW.forEach((termList,t)=>{
+  if(t<doneTerms){
+   termList.forEach(([code,name])=>{
+    html+=`<div class="p-2 bg-white border rounded shadow-sm flex flex-col justify-between gap-1">
+     <span class="text-[11px] font-black text-slate-700">${code} : ${name}</span>
+     <select data-code="${code}" class="it-prev-grade-sel inp !p-1 !text-[11px]">
+      ${grades.map(g=>`<option value="${g}" ${g==="A"?"selected":""}>تقدير: ${g}</option>`).join("")}
+     </select>
+    </div>`;
+   });
+  }
+ });
+ list.innerHTML=html;
+}
+
+function renderITPortal(){
+ const q=($('it-search').value||"").trim().toLowerCase();
+ $('it-students-tbody').innerHTML=studentsData.filter(s=>!q||(s.id+" "+s.name).toLowerCase().includes(q)).map(s=>`<tr class="hover:bg-slate-50">
+  <td class="p-3 font-mono font-bold">${esc(s.id)}</td>
+  <td class="p-3 font-black">${esc(s.name)}</td>
+  <td class="p-3 font-bold text-chi-700">${esc(s.level)}</td>
+  <td class="p-3 text-center space-x-reverse space-x-2">
+   <button data-id="${esc(s.id)}" onclick="openPwModal('student',this.dataset.id)" class="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg font-bold">إعادة كلمة المرور</button>
+   <button data-id="${esc(s.id)}" onclick="itDeleteStudent(this.dataset.id)" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-bold">حذف الطالب</button>
+  </td></tr>`).join("");
+}
+
+function itDeleteStudent(id){
+ const st=studentsData.find(x=>x.id===id);if(!st)return;
+ askConfirm('تأكيد حذف طالب',`هل تريد حذف الطالب ${st.name} (${st.id}) نهائياً؟ سيتم حذف سجله الأكاديمي وكل مواده ودرجاته.`,()=>{
+  studentsData=studentsData.filter(x=>x.id!==id);submissions=submissions.filter(x=>x.studentId!==id);
+  saveStateToStorage();renderITPortal();showCustomMsg('تم الحذف',`تم حذف الطالب ${st.name} وسجله بالكامل.`,'success');
+ },true,st.name);
+}
+const AUD_LABELS={student:"الطلاب",doctor:"الدكاترة",ta:"المعيدين",it:"الـ IT"};
+function annAudienceLabel(a){const au=a.audience||["student","doctor","ta","it"];return au.length===4?"الكل":au.map(r=>AUD_LABELS[r]).join(" + ");}
+function onAnnUnitChange(){
+ const u=$('ad-ann-unit').value,i=$('ad-ann-dur');i.value="";
+ if(u==="date"){i.type="datetime-local";i.removeAttribute("min");i.removeAttribute("step");i.placeholder="";}
+ else{i.type="number";i.min="1";i.step="1";i.placeholder="مدة الظهور (اختياري — اتركها فارغة لعدم الانتهاء)";}
+}
+function purgeExpiredAnn(){const n=announcements.length;announcements=announcements.filter(a=>!a.expiresAt||a.expiresAt>Date.now());if(announcements.length!==n)saveStateToStorage();}
+function renderAnnouncements(){
+ purgeExpiredAnn();
+ const mk=r=>{const L=announcements.filter(a=>!a.audience||a.audience.includes(r));return L.length?L.slice().reverse().slice(0,5).map(a=>`<div class="py-2 border-b last:border-0"><div class="flex justify-between"><b class="text-sm">${esc(a.title)}</b><span class="text-[10px] text-slate-400">${a.date}</span></div><p class="text-xs text-slate-600 mt-1">${esc(a.body)}</p></div>`).join(""):'<p class="text-xs text-slate-400">لا توجد إعلانات حالياً.</p>';};
+ ['student','doctor','ta','it'].forEach(r=>{const el=$('ann-'+r);if(el)el.innerHTML='<h3 class="font-black mb-2">الإعلانات</h3>'+mk(r);});
+}
+function renderAdminAnnouncements(){
+ purgeExpiredAnn();
+ $('ad-reg-state').innerText=regOpen?'مفتوح':'مغلق';$('ad-reg-btn').innerText=regOpen?'إغلاق التسجيل':'فتح التسجيل';
+ $('ad-ann-list').innerHTML=announcements.slice().reverse().map(a=>`<div class="flex justify-between items-start gap-3 py-2 border-b text-xs"><div><b>${esc(a.title)}</b> <span class="text-slate-400">${a.date}</span> <span class="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[10px]">${a.expiresAt?"يختفي: "+new Date(a.expiresAt).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"}):"بدون انتهاء"}</span> <span class="px-2 py-0.5 bg-chi-50 text-chi-800 border border-chi-200 rounded-full text-[10px]">${annAudienceLabel(a)}</span><p class="text-slate-600">${esc(a.body)}</p></div><button onclick="adminDeleteAnn(${a.id})" class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg font-bold shrink-0">حذف</button></div>`).join("");
+}
+function adminPostAnn(e){
+ e.preventDefault();const form=e.target,title=$('ad-ann-title').value.trim(),body=$('ad-ann-body').value.trim();
+ const audience=['student','doctor','ta','it'].filter(r=>$('ad-aud-'+r).checked);
+ if(!audience.length)return showCustomMsg('اختر الفئة','اختر فئة واحدة على الأقل يظهر لها الإعلان.','warning');
+ const durRaw=$('ad-ann-dur').value.trim(),unit=$('ad-ann-unit').value;
+ let expiresAt=null,durTxt="";
+ if(durRaw!==""){
+  if(unit==="date"){
+   const t=new Date(durRaw).getTime();
+   if(isNaN(t)||t<=Date.now())return showCustomMsg('تاريخ غير صحيح','اختر تاريخ ووقت في المستقبل.','warning');
+   expiresAt=t;
+   durTxt=` وسيختفي تلقائياً في ${new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}`;
+  }else{
+   const dur=parseInt(durRaw,10),MS={minutes:60000,hours:3600000,days:86400000,weeks:604800000},UL={minutes:"دقيقة",hours:"ساعة",days:"يوم",weeks:"أسبوع"};
+   if(!Number.isInteger(dur)||dur<1)return showCustomMsg('مدة غير صحيحة','أدخل رقماً صحيحاً أكبر من صفر، أو اترك الحقل فارغاً إن لم ترد إخفاء الإعلان.','warning');
+   expiresAt=Date.now()+dur*MS[unit];
+   durTxt=` وسيختفي تلقائياً بعد ${dur} ${UL[unit]}`;
+  }
+ }
+ askConfirm('تأكيد النشر',`هل تريد نشر الإعلان "${title}"${durTxt}، وسيظهر لـ: ${audience.length===4?'الكل':audience.map(r=>AUD_LABELS[r]).join(' + ')}؟`,()=>{
+  announcements.push({id:Date.now(),title,body,date:new Date().toLocaleDateString('en-GB'),expiresAt,audience});
+  saveStateToStorage();form.reset();onAnnUnitChange();renderAdminAnnouncements();showCustomMsg('تم النشر','تم نشر الإعلان.','success');
+ });
+}
+function adminDeleteAnn(id){
+ askConfirm('تأكيد الحذف','هل تريد حذف هذا الإعلان؟',()=>{announcements=announcements.filter(a=>a.id!==id);saveStateToStorage();renderAdminAnnouncements();},true);
+}
+function adminToggleReg(){
+ askConfirm(regOpen?'إغلاق باب التسجيل':'فتح باب التسجيل',regOpen?'لن يتمكن الطلاب من تسجيل مقررات جديدة. هل تريد المتابعة؟':'سيتمكن الطلاب من تسجيل المقررات. هل تريد المتابعة؟',()=>{regOpen=!regOpen;saveStateToStorage();renderAdminAnnouncements();},regOpen);
+}
+function openSelfPw(){['sp-old','sp-new','sp-new2'].forEach(i=>$(i).value="");$('sp-error').classList.add('hidden');$('selfpw-modal').classList.remove('hidden');}
+const closeSelfPw=()=>$('selfpw-modal').classList.add('hidden');
+function saveSelfPw(e){
+ e.preventDefault();
+ const r=currentUserSession.role;
+ let u=null;
+ if(r==='student')u=studentsData.find(x=>x.id===currentUserSession.id);
+ else if(r==='ta')u=tasData.find(x=>x.id===currentUserSession.id);
+ else if(r==='doctor')u=doctorsData.find(x=>x.id===currentUserSession.id);
+ else if(r==='it')u=itAccounts.find(x=>x.id===currentUserSession.id);
+ if(!u)return;
+ const err=m=>{$('sp-error').innerText=m;$('sp-error').classList.remove('hidden');};
+ const v=$('sp-new').value;
+ if($('sp-old').value!==(u.password||"123"))return err('كلمة المرور الحالية غير صحيحة.');
+ if(v.length<3)return err('كلمة المرور الجديدة لا تقل عن 3 حروف.');
+ if(v!==$('sp-new2').value)return err('كلمتا المرور غير متطابقتين.');
+ askConfirm('تأكيد تغيير كلمة المرور','هل تريد تغيير كلمة المرور الخاصة بك؟',()=>{u.password=v;saveStateToStorage();closeSelfPw();showCustomMsg('تم','تم تغيير كلمة المرور.','success');});
+}
+function termGpa(st,key){let p=0,c=0;st.courses.filter(x=>x.term===key&&!isPending(x)&&!(x.retaken&&st.courses.some(y=>y!==x&&y.code===x.code&&!isPending(y)))).forEach(x=>{p+=x.credits*x.points;c+=x.credits;});return c?(p/c).toFixed(2):"-";}
+function printTranscript(){
+ const st=studentsData.find(x=>x.id===activeStudentId);if(!st)return;
+ const{completedCredits,gpa}=calculateStudentStats(st);
+ const rows=TERMS.map(t=>{const cs=st.courses.filter(c=>c.term===t.key&&!isPending(c));if(!cs.length)return"";
+  return `<tr><th colspan="5" style="background:#eee">${t.year} - ${t.label} — المعدل الفصلي: ${termGpa(st,t.key)}</th></tr>`+cs.map(c=>`<tr><td>${c.code}</td><td>${c.name}</td><td>${c.credits}</td><td>${c.grade}</td><td>${c.points.toFixed(1)}</td></tr>`).join("");}).join("");
+ $('print-area').innerHTML=`<h2 style="text-align:center">معهد القاهرة العالي للهندسة وعلوم الحاسب والإدارة</h2><h3 style="text-align:center">كشف درجات</h3><p>الاسم: ${esc(st.name)} &nbsp;&nbsp; الرقم الجامعي: ${st.id}</p><p>التخصص: ${st.major} &nbsp;&nbsp; المستوى: ${st.level}</p><table><tr><th>الكود</th><th>المقرر</th><th>الساعات</th><th>التقدير</th><th>النقاط</th></tr>${rows}</table><p>الساعات المنجزة: ${completedCredits} &nbsp;&nbsp; المعدل التراكمي: ${gpa}</p>`;
+ window.print();
+}
+function printHeader(st,title){
+ return `<h2 style="text-align:center">معهد القاهرة العالي للهندسة وعلوم الحاسب والإدارة</h2><h3 style="text-align:center">${title}</h3><p>الاسم: ${esc(st.name)} &nbsp;&nbsp; الرقم الجامعي: ${st.id}</p><p>التخصص: ${st.major} &nbsp;&nbsp; المستوى: ${st.level}</p>`;
+}
+function printSchedule(){
+ const st=studentsData.find(x=>x.id===activeStudentId);if(!st)return;
+ const items=stItems(st);
+ if(!items.length)return showCustomMsg('لا يوجد جدول','لا توجد مواد قيد الدراسة لطباعة جدولها.','warning');
+ const head=`<tr><th>الوقت / اليوم</th>${DAYS.map(d=>`<th>${d}</th>`).join("")}</tr>`;
+ const body=SLOTS.map((lbl,s)=>`<tr><td><b>${lbl}</b></td>${DAYS.map((_,d)=>{
+  const its=items.filter(x=>x.d===d&&x.s===s);
+  if(!its.length)return `<td style="text-align:center">—</td>`;
+  return `<td style="text-align:center">${its.map(it=>{const c=it.c;return `<b>${esc(c.name)}</b><br>${esc(c.code)}<br>${it.sec?'سكشن - مجموعة '+secGroup(st,c):'محاضرة - '+esc(c.doctor||'')}`;}).join("<hr>")}</td>`;
+ }).join("")}</tr>`).join("");
+ $('print-area').innerHTML=printHeader(st,'الجدول الدراسي الأسبوعي')+`<table>${head}${body}</table>`;
+ window.print();
+}
+function openPrintCourses(){
+ const sel=$('print-term-select');
+ sel.innerHTML='<option value="all">جميع الفصول</option>'+TERMS.map(t=>`<option value="${t.key}">${t.year} - ${t.label}</option>`).join("");
+ sel.value=currentTermFilter;
+ if(!sel.value)sel.value="all";
+ $('print-courses-modal').classList.remove('hidden');
+}
+const closePrintCourses=()=>$('print-courses-modal').classList.add('hidden');
+function doPrintCourses(){
+ const st=studentsData.find(x=>x.id===activeStudentId);if(!st)return;
+ const v=$('print-term-select').value;
+ const visible=st.courses.filter(c=>!(c.grade==="F"&&st.courses.some(x=>x!==c&&x.code===c.code&&x.grade!=="F")));
+ const terms=v==="all"?TERMS:TERMS.filter(t=>t.key===v);
+ const rows=terms.map(t=>{
+  const cs=visible.filter(c=>c.term===t.key);if(!cs.length)return"";
+  return `<tr><th colspan="5" style="background:#eee">${t.year} - ${t.label} — المعدل الفصلي: ${termGpa(st,t.key)}</th></tr>`+cs.map(c=>{
+   const p=isPending(c);
+   return `<tr><td>${c.code}</td><td>${c.name}${c.retake?' (إعادة)':''}</td><td>${c.credits}</td><td>${p?'قيد الدراسة':c.grade}</td><td>${p?'-':c.points.toFixed(1)}</td></tr>`;
+  }).join("");
+ }).join("");
+ if(!rows)return showCustomMsg('لا توجد مقررات','لا توجد مقررات في اختيارك لطباعتها.','warning');
+ const{completedCredits,registeredCredits,gpa}=calculateStudentStats(st);
+ closePrintCourses();
+ $('print-area').innerHTML=printHeader(st,v==="all"?'المقررات - جميع الفصول':'المقررات - '+terms[0].label)+
+  `<table><tr><th>الكود</th><th>المقرر</th><th>الساعات</th><th>التقدير</th><th>النقاط</th></tr>${rows}</table><p>الساعات المنجزة: ${completedCredits} &nbsp;&nbsp; قيد الدراسة: ${registeredCredits} &nbsp;&nbsp; المعدل التراكمي: ${gpa}</p>`;
+ window.print();
+}
+
+function itAddStudent(e){
+ e.preventDefault();const form=e.target;
+ const id=$('it-new-id').value.trim(),name=$('it-new-name').value.trim(),password=$('it-new-pass').value.trim(),level=$('it-new-level').value;
+ if(!/^\d{3,30}$/.test(id))return showCustomMsg('رقم غير صالح','الرقم الجامعي يجب أن يكون أرقاماً فقط (من 3 إلى 30 رقماً).','warning');
+ if(!validName(name))return showCustomMsg('اسم غير صالح','اسم الطالب يجب أن يحتوي على حروف فقط بدون أرقام أو رموز.','warning');
+ if(studentsData.some(s=>s.id===id))return showCustomMsg('رقم مكرر','الرقم الجامعي موجود بالفعل.','warning');
+ 
+ const doneTerms=level==="المستوى الثاني"?2:level==="المستوى الثالث"?4:0;
+ const pendingTerm=doneTerms;
+ const customGrades={};
+ 
+ if(doneTerms>0){
+  const selList=document.querySelectorAll('.it-prev-grade-sel');
+  selList.forEach(s=>{
+   const code=s.dataset.code,g=s.value;
+   customGrades[code]=g;
+  });
+ }
+
+ askConfirm('تأكيد إضافة طالب',`هل تريد إضافة الطالب ${name} (${id}) في ${({"المستوى الأول":"السنة الأولى","المستوى الثاني":"السنة الثانية","المستوى الثالث":"السنة الثالثة"})[level]}؟`,()=>{
+  const newSt=mkStudent(id,name,password,level,doneTerms,pendingTerm,customGrades);
+  studentsData.push(newSt);
+  saveStateToStorage();form.reset();onITLevelChange();renderITPortal();showCustomMsg('تمت الإضافة',`تم إنشاء حساب ${name} بنجاح.`,'success');
+ });
+}
+
+function handleLoginSubmit(e){
+ e.preventDefault();
+ const u=$('login-username').value.trim(),p=$('login-password').value.trim(),err=$('login-error');
+ let ok=false;
+ if(u.startsWith("student.")){
+  const s=studentsData.find(x=>x.id===u.slice(8));
+  if(s&&(s.password?s.password===p:p==="123")){currentUserSession={role:"student",username:s.name,id:s.id};activeStudentId=s.id;ok=true;}
+ }else if(u.startsWith("doc.")){
+  const d=doctorsData.find(x=>x.id===u);
+  if(d&&d.password===p){currentUserSession={role:"doctor",username:d.name,id:d.id};ok=true;}
+ }else if(u.startsWith("eng.")){
+  const t=tasData.find(x=>x.id===u);
+  if(t&&t.password===p){currentUserSession={role:"ta",username:t.name,id:t.id};ok=true;}
+ }else if(itAccounts.some(it=>it.id===u)){
+  const it=itAccounts.find(x=>x.id===u);
+  if(it&&(it.password?it.password===p:p==="123")){currentUserSession={role:"it",username:it.name,id:it.id};ok=true;}
+ }else if(u==="admin"&&p==="123"){currentUserSession={role:"admin",username:"مدير النظام",id:"ADMIN-01"};ok=true;}
+ err.classList.toggle('hidden',ok);
+ if(ok)applyUserSession();
+}
+let matView=false,attView=false;
+function applyView(){
+ const r=currentUserSession&&currentUserSession.role;
+ if(r!=='student'&&r!=='doctor'&&r!=='ta')return;
+ $(r+'-portal-view').classList.toggle('hidden',matView||attView);
+ if($(r+'-materials-view')) $(r+'-materials-view').classList.toggle('hidden',!matView);
+ $('attendance-view').classList.toggle('hidden',!attView);
+ markTabs();
+ window.scrollTo(0,0);
+ if(matView){if(r==='student')refreshStMat();else if(r==='doctor')renderDoctorMaterials();}
+ if(attView)renderAttendance();
+}
+function setView(v){matView=v==='mat';attView=v==='att';applyView();}
+function markTabs(){[['main',!matView&&!attView],['mat',matView],['att',attView]].forEach(([k,on])=>{$('tab-'+k).className='px-5 py-3 text-xs font-black border-b-4 whitespace-nowrap '+(on?'border-chi-700 text-chi-800 bg-chi-50':'border-transparent text-slate-500 hover:text-chi-700 hover:bg-slate-50');});}
+function confirmLogout(){askConfirm('تسجيل الخروج','هل تريد تسجيل الخروج؟',handleLogout);}
+function handleLogout(){
+ currentUserSession=null;saveStateToStorage();
+ $('login-modal').classList.remove('hidden');
+ ['doctor-portal-view','ta-portal-view','student-portal-view','it-portal-view','admin-portal-view','user-info-badge','self-pw-btn','main-tabs','attendance-view','student-materials-view','doctor-materials-view'].forEach(id=>$(id).classList.add('hidden'));
+ $('login-password').value="";matView=false;attView=false;markTabs();
+}
+function applyUserSession(){
+ if(!currentUserSession)return;
+ const r0=currentUserSession.role;
+ if((r0==='student'&&!studentsData.some(x=>x.id===currentUserSession.id))||(r0==='doctor'&&!doctorsData.some(x=>x.id===currentUserSession.id))||(r0==='ta'&&!tasData.some(x=>x.id===currentUserSession.id))||(r0==='it'&&!itAccounts.some(x=>x.id===currentUserSession.id))||(r0==='admin'&&currentUserSession.id!=='ADMIN-01')){handleLogout();return;}
+ $('login-modal').classList.add('hidden');$('user-info-badge').classList.remove('hidden');
+ $('nav-username').innerText=currentUserSession.username;
+ ['doctor-portal-view','ta-portal-view','student-portal-view','it-portal-view','admin-portal-view','attendance-view','student-materials-view','doctor-materials-view'].forEach(id=>$(id).classList.add('hidden'));
+ matView=false;attView=false;markTabs();
+ const r=currentUserSession.role;
+ if(r==="doctor"){$('nav-role-badge').innerText="عضو هيئة تدريس";$('doc-welcome-name').innerText=currentUserSession.username;$('doctor-portal-view').classList.remove('hidden');renderDoctorPortal();}
+ else if(r==="ta"){$('nav-role-badge').innerText="معيد (الهيئة المعاونة)";$('ta-welcome-name').innerText=currentUserSession.username;$('ta-portal-view').classList.remove('hidden');renderTAPortal();}
+ else if(r==="admin"){$('nav-role-badge').innerText="أدمن";$('admin-portal-view').classList.remove('hidden');renderAdminPortal();}
+ else if(r==="it"){$('nav-role-badge').innerText="الدعم الفني (IT)";$('it-portal-view').classList.remove('hidden');renderITPortal();}
+ else{$('nav-role-badge').innerText="طالب";$('student-portal-view').classList.remove('hidden');renderStudentPortal();}
+ $('self-pw-btn').classList.toggle('hidden',!(r==='student'||r==='doctor'||r==='ta'||r==='it'));
+ $('main-tabs').classList.toggle('hidden',!(r==='student'||r==='doctor'||r==='ta'));
+ renderAnnouncements();
+ saveStateToStorage();
+}
+
+const ATT_LIMIT=25;
+const ST_B={present:['حاضر','bg-emerald-50 text-emerald-700 border-emerald-200'],absent:['غائب','bg-rose-50 text-rose-700 border-rose-200'],excused:['بعذر','bg-amber-50 text-amber-700 border-amber-200'],pending:['لم يُسجَّل بعد','bg-slate-50 text-slate-500 border-slate-200']};
+const badge=v=>`<span class="px-2.5 py-1 border rounded-lg font-black text-[11px] ${ST_B[v][1]}">${ST_B[v][0]}</span>`;
+const fmtD=d=>new Date(d+'T00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+const typeL=ss=>ss.type==='lec'?'محاضرة':'سكشن - مجموعة '+ss.grp;
+const attSessions=code=>(attendance[code]=attendance[code]||[]);
+const myCourse=(s,code)=>s.courses.find(c=>c.code===code&&isPending(c));
+const sessionStudents=(code,ss)=>studentsData.filter(s=>{const c=myCourse(s,code);return c&&(ss.type==='lec'||secGroup(s,c)===ss.grp);});
+const stStatus=(ss,s)=>ss.rec[s.id]||(ss.open?'pending':'absent');
+function attStats(code,st){
+ let tot=0,pr=0,ab=0,ex=0;
+ attSessions(code).forEach(ss=>{if(!sessionStudents(code,ss).some(s=>s.id===st.id))return;const v=stStatus(ss,st);if(v==='pending')return;tot++;if(v==='present')pr++;else if(v==='excused')ex++;else ab++;});
+ return{tot,pr,ab,ex,pct:tot?Math.round(ab/tot*100):0};
+}
+const pctCls=p=>p>=ATT_LIMIT?'text-rose-600':p>=15?'text-amber-600':'text-emerald-600';
+const pctTxt=p=>p>=ATT_LIMIT?'تجاوز حد الغياب':p>=15?'إنذار':'منتظم';
+
+const attCourses=()=>{
+ const u=currentUserSession;if(!u)return[];
+ if(u.role==='doctor')return Object.keys(OFFICIAL_CS_COURSES).filter(c=>assignments[c]===u.id);
+ if(u.role==='ta')return Object.keys(OFFICIAL_CS_COURSES).filter(c=>hasSec(c)&&taAssignments[c]===u.id);
+ const st=studentsData.find(s=>s.id===u.id);return st?[...new Set(st.courses.filter(isPending).map(c=>c.code))]:[];
+};
+function renderAttendance(){
+ const u=currentUserSession;if(!u)return;
+ const doc=u.role==='doctor',ta=u.role==='ta',cs=attCourses();
+ if(!attCtx)attCtx={code:null,sid:null};
+ if(!cs.includes(attCtx.code)){attCtx.code=cs[0]||null;attCtx.sid=null;}
+ const hero=`<div class="hero"><h2 class="text-2xl font-black">${(doc||ta)?'تسجيل الحضور والغياب':'حضوري وغيابي'}</h2></div>`;
+ if(!attCtx.code){$('attendance-view').innerHTML=hero+`<div class="card text-center text-slate-400 font-bold py-10">${(doc||ta)?'لم يتم تعيين مواد لك بعد.':'لا توجد مواد مسجلة قيد الدراسة.'}</div>`;return;}
+ const code=attCtx.code;
+ $('attendance-view').innerHTML=hero+`<div class="card"><label class="block text-xs font-bold mb-1">المقرر:</label><select onchange="attCtx.code=this.value;attCtx.sid=null;renderAttendance()" class="inp sm:w-1/2">${cs.map(c=>`<option value="${c}" ${c===code?'selected':''}>${c} : ${esc(OFFICIAL_CS_COURSES[c].name)}</option>`).join("")}</select></div>`+((doc||ta)?docAttHTML(code):stAttHTML(code));
+}
+
+function docAttHTML(code){
+ const u=currentUserSession,isTA=u&&u.role==='ta';
+ const info=OFFICIAL_CS_COURSES[code],list=attSessions(code).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);
+ const sel=list.find(x=>x.id===attCtx.sid)||list[list.length-1];if(sel)attCtx.sid=sel.id;
+ let h=`<div class="card space-y-3"><h3 class="text-lg font-black">جلسة جديدة</h3>
+ <form onsubmit="attAddSession(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3"><input id="as-date" type="date" value="${new Date().toISOString().slice(0,10)}" required class="inp"><button class="btn">إنشاء الجلسة</button></form></div>`;
+ if(!sel)return h+'<div class="card text-center text-slate-400 font-bold py-10">لا توجد جلسات بعد. أنشئ أول جلسة لتبدأ في أخذ الحضور.</div>';
+ const roster=sessionStudents(code,sel),cnt=v=>roster.filter(s=>stStatus(sel,s)===v).length;
+ h+=`<div class="card"><div class="text-xs font-bold text-slate-500 mb-2">الجلسات (${list.length})</div><div class="flex flex-wrap gap-2">${list.map(x=>`<button onclick="attCtx.sid=${x.id};renderAttendance()" class="px-3 py-1.5 rounded-md border text-xs font-bold ${x.id===sel.id?'bg-chi-700 text-white border-chi-700':'bg-white text-slate-700 hover:bg-slate-50'}">${fmtD(x.date)} • ${typeL(x)}</button>`).join("")}</div></div>`;
+ const B=(s,v,l,on)=>`<button data-s="${esc(s.id)}" onclick="attMark(${sel.id},this.dataset.s,'${v}')" class="px-3 py-1.5 rounded-md border text-[11px] font-bold ${on||'bg-white text-slate-500 hover:bg-slate-50'}">${l}</button>`;
+ h+=`<div class="card space-y-4"><div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <div><h3 class="text-lg font-black">${fmtD(sel.date)} • ${typeL(sel)}</h3><p class="text-xs font-bold text-slate-500 mt-1">حاضر ${cnt('present')} • غائب ${cnt('absent')} • بعذر ${cnt('excused')}${cnt('pending')?` • لم يسجّل ${cnt('pending')}`:''} — من ${roster.length} طالب</p></div>
+  ${sel.open?`<div class="px-5 py-2 bg-chi-50 border border-chi-200 rounded-lg text-center"><div class="text-[10px] font-bold text-chi-800">كود تسجيل الطلاب لحضورهم</div><div class="text-3xl font-black tracking-[.3em] text-chi-700 font-mono">${sel.code}</div></div>`:''}</div>
+  <div class="flex flex-wrap gap-2">
+   <button onclick="attToggleOpen(${sel.id})" class="btn ${sel.open?'!bg-rose-600 hover:!bg-rose-700':''}">${sel.open?'إغلاق تسجيل الطلاب':'فتح التسجيل للطلاب'}</button>
+   <button onclick="attAll(${sel.id})" class="px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-md font-bold text-xs">تحضير الكل</button>
+   <button onclick="attPrint()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-bold text-xs">طباعة الكشف</button>
+   <button onclick="attDel(${sel.id})" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-md font-bold text-xs">حذف الجلسة</button></div>
+  <div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">الرقم الجامعي</th><th class="p-3">الطالب</th><th class="p-3">الحالة</th><th class="p-3">تعديل</th></tr></thead><tbody class="divide-y">
+  ${roster.length?roster.map(s=>{const v=stStatus(sel,s);return `<tr class="hover:bg-slate-50"><td class="p-3 font-mono font-bold">${esc(s.id)}</td><td class="p-3 font-black">${esc(s.name)}</td><td class="p-3">${badge(v)}</td><td class="p-3 space-x-reverse space-x-1">${B(s,'present','حاضر',v==='present'&&'bg-emerald-600 text-white border-emerald-600')}${B(s,'absent','غائب',v==='absent'&&'bg-rose-600 text-white border-rose-600')}${B(s,'excused','بعذر',v==='excused'&&'bg-amber-500 text-white border-amber-500')}</td></tr>`;}).join(""):'<tr><td colspan="4" class="p-8 text-center text-slate-400 font-bold">لا يوجد طلاب مسجلون في هذه المجموعة.</td></tr>'}
+  </tbody></table></div></div>`;
+ const all=studentsData.filter(s=>myCourse(s,code));
+ h+=`<div class="card space-y-3"><h3 class="text-lg font-black">ملخص الغياب في المادة</h3><p class="text-[11px] font-bold text-slate-400">حد الغياب المسموح ${ATT_LIMIT}% من إجمالي الجلسات. الجلسة المفتوحة لا تُحسب إلا بعد إغلاقها.</p>
+ <div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">الطالب</th><th class="p-3">حضور</th><th class="p-3">غياب</th><th class="p-3">بعذر</th><th class="p-3">نسبة الغياب</th><th class="p-3">الموقف</th></tr></thead><tbody class="divide-y">
+ ${all.length?all.map(s=>{const a=attStats(code,s);return `<tr class="hover:bg-slate-50"><td class="p-3 font-black">${esc(s.name)}</td><td class="p-3 font-bold">${a.pr}</td><td class="p-3 font-bold">${a.ab}</td><td class="p-3 font-bold">${a.ex}</td><td class="p-3 font-black ${pctCls(a.pct)}">${a.pct}%</td><td class="p-3 font-bold ${pctCls(a.pct)}">${a.tot?pctTxt(a.pct):'—'}</td></tr>`;}).join(""):'<tr><td colspan="6" class="p-8 text-center text-slate-400 font-bold">لا يوجد طلاب مسجلون.</td></tr>'}
+ </tbody></table></div></div>`;
+ return h;
+}
+
+function stAttHTML(code){
+ const st=studentsData.find(s=>s.id===currentUserSession.id);if(!st)return'';
+ const list=attSessions(code).filter(ss=>sessionStudents(code,ss).some(s=>s.id===st.id)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id);
+ const a=attStats(code,st),openL=list.filter(ss=>ss.open&&ss.rec[st.id]!=='present');
+ const box=(l,v,c)=>`<div class="card text-center"><div class="text-xs font-bold text-slate-500">${l}</div><div class="text-3xl font-black ${c||'text-chi-700'}">${v}</div></div>`;
+ return `<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">${box('عدد الجلسات',a.tot)}${box('حضرت',a.pr,'text-emerald-600')}${box('غبت',a.ab,'text-rose-600')}${box('نسبة الغياب',a.pct+'%',pctCls(a.pct))}</div>
+ ${a.tot&&a.pct>=ATT_LIMIT?`<div class="p-4 bg-rose-50 border border-rose-200 rounded-lg text-rose-700 text-xs font-bold">تنبيه: نسبة غيابك (${a.pct}%) تجاوزت الحد المسموح (${ATT_LIMIT}%) في هذه المادة. تواصل مع الدكتور أو المعيد.</div>`:a.tot&&a.pct>=15?`<div class="p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-700 text-xs font-bold">إنذار: نسبة غيابك ${a.pct}% وتقترب من الحد المسموح (${ATT_LIMIT}%).</div>`:''}
+ <div class="card space-y-3"><h3 class="text-lg font-black">تسجيل الحضور</h3>
+ ${openL.length?`<p class="text-xs font-bold text-slate-600">توجد ${openL.length>1?openL.length+' جلسات مفتوحة':'جلسة مفتوحة'} الآن: ${openL.map(ss=>fmtD(ss.date)+' • '+typeL(ss)).join(' | ')}. اكتب الكود الذي يعرضه المحاضر.</p>
+ <form onsubmit="stRegisterAtt(event)" class="flex flex-col sm:flex-row gap-3"><input id="att-code" required inputmode="numeric" maxlength="4" placeholder="كود الحضور (4 أرقام)" class="inp sm:w-64 text-center tracking-widest"><button class="btn">سجّل حضوري</button></form>`:'<p class="text-xs font-bold text-slate-400">لا توجد جلسة مفتوحة للتسجيل حالياً.</p>'}</div>
+ <div class="card space-y-3"><h3 class="text-lg font-black">سجل الحضور</h3><div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead><tr class="bg-slate-50 text-slate-500 font-bold"><th class="p-3">التاريخ</th><th class="p-3">النوع</th><th class="p-3">الحالة</th></tr></thead><tbody class="divide-y">
+ ${list.length?list.map(ss=>`<tr class="hover:bg-slate-50"><td class="p-3 font-bold">${fmtD(ss.date)}</td><td class="p-3 font-bold">${typeL(ss)}</td><td class="p-3">${badge(stStatus(ss,st))}</td></tr>`).join(""):'<tr><td colspan="3" class="p-8 text-center text-slate-400 font-bold">لم يتم تسجيل أي جلسات بعد.</td></tr>'}
+ </tbody></table></div></div>`;
+}
+function stRegisterAtt(e){
+ e.preventDefault();const u=currentUserSession;if(!u||u.role!=='student'||!attCtx)return;
+ const st=studentsData.find(s=>s.id===u.id),v=$('att-code').value.trim();if(!st)return;
+ const ss=attSessions(attCtx.code).find(x=>x.open&&x.code===v&&sessionStudents(attCtx.code,x).some(s=>s.id===st.id));
+ if(!ss)return showCustomMsg('كود غير صحيح','الكود غير صحيح أو أن الجلسة أُغلقت، راجع المحاضر.','warning');
+ if(ss.rec[st.id]==='present')return showCustomMsg('مسجل مسبقاً','تم تسجيل حضورك في هذه الجلسة من قبل.','warning');
+ ss.rec[st.id]='present';saveStateToStorage();renderAttendance();
+ showCustomMsg('تم تسجيل حضورك',`${fmtD(ss.date)} • ${typeL(ss)}`,'success');
+}
+const attOwn=()=>{
+ const u=currentUserSession;
+ if(!u||!attCtx||!attCtx.code)return false;
+ if(u.role==='doctor')return assignments[attCtx.code]===u.id;
+ if(u.role==='ta')return taAssignments[attCtx.code]===u.id;
+ return false;
+};
+const attFind=sid=>attOwn()?attSessions(attCtx.code).find(x=>x.id===sid):null;
+function attAddSession(e){
+ e.preventDefault();if(!attOwn())return;
+ const isTA=currentUserSession.role==='ta';
+ const v=isTA?'sec':'lec',d=$('as-date').value;if(!d)return;
+ const ss={id:Date.now(),date:d,type:v==='lec'?'lec':'sec',grp:v==='lec'?0:1,open:false,code:null,rec:{}};
+ attSessions(attCtx.code).push(ss);attCtx.sid=ss.id;saveStateToStorage();renderAttendance();
+}
+function attMark(sid,stuId,v){const ss=attFind(sid);if(!ss||!ST_B[v]||v==='pending')return;ss.rec[stuId]=v;saveStateToStorage();renderAttendance();}
+function attAll(sid){const ss=attFind(sid);if(!ss)return;sessionStudents(attCtx.code,ss).forEach(s=>{ss.rec[s.id]='present';});saveStateToStorage();renderAttendance();}
+function attToggleOpen(sid){
+ const ss=attFind(sid);if(!ss)return;
+ if(ss.open){ss.open=false;ss.code=null;}else{ss.open=true;ss.code=String(1000+Math.floor(Math.random()*9000));}
+ saveStateToStorage();renderAttendance();
+}
+function attDel(sid){
+ const ss=attFind(sid);if(!ss)return;
+ askConfirm('حذف الجلسة',`هل تريد حذف جلسة ${fmtD(ss.date)} (${typeL(ss)}) وكل سجلات حضورها؟`,()=>{
+  attendance[attCtx.code]=attSessions(attCtx.code).filter(x=>x.id!==sid);attCtx.sid=null;saveStateToStorage();renderAttendance();
+ },true);
+}
+function attPrint(){
+ const ss=attFind(attCtx&&attCtx.sid);if(!ss)return;
+ const rows=sessionStudents(attCtx.code,ss).map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${ST_B[stStatus(ss,s)][0]}</td></tr>`).join("");
+ $('print-area').innerHTML=`<h2 style="text-align:center">معهد القاهرة العالي للهندسة وعلوم الحاسب والإدارة</h2><h3 style="text-align:center">كشف الحضور والغياب</h3><p>المقرر: ${esc(OFFICIAL_CS_COURSES[attCtx.code].name)} (${attCtx.code}) &nbsp;&nbsp; ${fmtD(ss.date)} &nbsp;&nbsp; ${typeL(ss)}</p><p>المحاضر: ${esc(currentUserSession.username)}</p><table><tr><th>م</th><th>الرقم الجامعي</th><th>الاسم</th><th>الحالة</th></tr>${rows}</table>`;
+ window.print();
+}
+
+window.onload=function(){
+ loadState();balanceTAs();buildSched();saveStateToStorage();purgeExpiredAnn();
+ setInterval(()=>{if(currentUserSession&&currentUserSession.role==='student')refreshStMat();},60000);
+ setInterval(()=>{const n=announcements.length;purgeExpiredAnn();if(announcements.length!==n&&currentUserSession){if(currentUserSession.role==='admin')renderAdminAnnouncements();else renderAnnouncements();}},30000);
+ fillYearSelect($('year-select-box'),true);fillTermSelect($('term-select-box'),"all",true);
+ if(currentUserSession)applyUserSession();else $('login-modal').classList.remove('hidden');
+};
+</script>
+</body>
+</html>
